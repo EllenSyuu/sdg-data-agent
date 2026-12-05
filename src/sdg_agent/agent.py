@@ -41,6 +41,9 @@ Rules:
 """
 
 
+# GitHub Models answers in plain text unless the request asks for its JSON API.
+GITHUB_MODELS_HEADERS = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2026-03-10"}
+
 # Bounded tool use: enough for search -> read a section -> answer, and a cap on
 # requests per question (the free GitHub Models tier allows ~150 requests a day).
 TOOL_LIMITS = {"max_iterations": 3, "max_function_calls": 4}
@@ -124,6 +127,7 @@ def default_client():
             model=model,
             api_key=os.environ["GITHUB_TOKEN"],
             base_url=os.getenv("SDG_AGENT_BASE_URL", "https://models.github.ai/inference"),
+            default_headers=GITHUB_MODELS_HEADERS,
             function_invocation_configuration=TOOL_LIMITS,
         )
     raise RuntimeError("Set GITHUB_TOKEN, OPENAI_API_KEY or AZURE_OPENAI_ENDPOINT to run the agent.")

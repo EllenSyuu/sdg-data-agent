@@ -71,12 +71,15 @@ def cmd_ping(args) -> int:
 
     import urllib.error
 
+    from .agent import GITHUB_MODELS_HEADERS
+
     base = os.getenv("SDG_AGENT_BASE_URL", "https://models.github.ai/inference").rstrip("/")
     model = os.getenv("SDG_AGENT_MODEL", "openai/gpt-4.1-mini")
     body = json.dumps({"model": model, "messages": [{"role": "user", "content": "Reply with OK."}],
                        "max_tokens": 5}).encode()
     req = urllib.request.Request(f"{base}/chat/completions", data=body, method="POST", headers={
-        "Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}", "Content-Type": "application/json"})
+        "Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}", "Content-Type": "application/json",
+        **GITHUB_MODELS_HEADERS})
     try:
         with urllib.request.urlopen(req, timeout=60) as r:
             status, ctype, text = r.status, r.headers.get("content-type", ""), r.read().decode()[:300]
