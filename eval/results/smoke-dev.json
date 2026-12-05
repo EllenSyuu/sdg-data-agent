@@ -4,11 +4,11 @@
   "model": "openai/gpt-4.1-mini",
   "provider": "GitHub Models",
   "date": "2026-12-05",
-  "commit": "b939440"
+  "commit": "a278d16"
  },
  "summary": {
-  "n_questions": 2,
-  "n_errors": 2,
+  "n_questions": 1,
+  "n_errors": 1,
   "overall_accuracy": {
    "k": 0,
    "n": 0,
@@ -113,23 +113,6 @@
  "items": [
   {
    "id": "C01",
-   "category": "custodian",
-   "answerable": true,
-   "correct": false,
-   "facts_found": 0,
-   "facts_total": 1,
-   "cited": false,
-   "cited_expected_indicator": false,
-   "citations_supported": true,
-   "refused": false,
-   "unsupported_numbers": [],
-   "retrieval_had_facts": null,
-   "tool_calls": [],
-   "answer": "",
-   "error": "ChatClientException: (\"<class 'agent_framework_openai._chat_completion_client.OpenAIChatCompletionClient'> service failed to complete the prompt: 'str' object has no attribute 'choices'\", AttributeError(\"'str' object has no attribute 'choices'\"))"
-  },
-  {
-   "id": "C02",
    "category": "custodian",
    "answerable": true,
    "correct": false,
