@@ -1,0 +1,722 @@
+{
+ "run": {
+  "questions": "questions.json",
+  "model": "qwen2.5:7b",
+  "endpoint": "Ollama on GitHub Actions (CPU)",
+  "date": "2026-12-05",
+  "commit": "877261a"
+ },
+ "summary": {
+  "n_questions": 30,
+  "n_errors": 0,
+  "overall_accuracy": {
+   "k": 21,
+   "n": 30,
+   "rate": 0.7,
+   "ci95": [
+    0.521,
+    0.833
+   ]
+  },
+  "answerable": {
+   "answer_accuracy": {
+    "k": 16,
+    "n": 25,
+    "rate": 0.64,
+    "ci95": [
+     0.445,
+     0.798
+    ]
+   },
+   "facts_complete": {
+    "k": 20,
+    "n": 25,
+    "rate": 0.8,
+    "ci95": [
+     0.609,
+     0.911
+    ]
+   },
+   "mean_fact_recall": 0.8,
+   "citation_present": {
+    "k": 19,
+    "n": 25,
+    "rate": 0.76,
+    "ci95": [
+     0.566,
+     0.885
+    ]
+   },
+   "citation_expected_indicator": {
+    "k": 21,
+    "n": 25,
+    "rate": 0.84,
+    "ci95": [
+     0.653,
+     0.936
+    ]
+   },
+   "citations_supported": {
+    "k": 18,
+    "n": 19,
+    "rate": 0.947,
+    "ci95": [
+     0.754,
+     0.991
+    ]
+   },
+   "false_refusal": {
+    "k": 5,
+    "n": 25,
+    "rate": 0.2,
+    "ci95": [
+     0.089,
+     0.391
+    ]
+   },
+   "agent_retrieved_facts": {
+    "k": 19,
+    "n": 25,
+    "rate": 0.76,
+    "ci95": [
+     0.566,
+     0.885
+    ]
+   },
+   "wrong_due_to_retrieval": 5,
+   "wrong_due_to_generation": 4
+  },
+  "refusal_questions": {
+   "correct_refusal": {
+    "k": 5,
+    "n": 5,
+    "rate": 1.0,
+    "ci95": [
+     0.566,
+     1.0
+    ]
+   }
+  },
+  "unsupported_number_rate": {
+   "k": 4,
+   "n": 30,
+   "rate": 0.133,
+   "ci95": [
+    0.053,
+    0.297
+   ]
+  },
+  "mean_tool_calls": 0.7,
+  "by_category": {
+   "custodian": {
+    "k": 4,
+    "n": 6,
+    "rate": 0.667,
+    "ci95": [
+     0.3,
+     0.903
+    ]
+   },
+   "definition": {
+    "k": 6,
+    "n": 8,
+    "rate": 0.75,
+    "ci95": [
+     0.409,
+     0.929
+    ]
+   },
+   "detail": {
+    "k": 2,
+    "n": 5,
+    "rate": 0.4,
+    "ci95": [
+     0.118,
+     0.769
+    ]
+   },
+   "method": {
+    "k": 4,
+    "n": 6,
+    "rate": 0.667,
+    "ci95": [
+     0.3,
+     0.903
+    ]
+   },
+   "refusal": {
+    "k": 5,
+    "n": 5,
+    "rate": 1.0,
+    "ci95": [
+     0.566,
+     1.0
+    ]
+   }
+  }
+ },
+ "not_run": [],
+ "items": [
+  {
+   "id": "C01",
+   "category": "custodian",
+   "answerable": true,
+   "correct": true,
+   "facts_found": 1,
+   "facts_total": 1,
+   "cited": true,
+   "cited_expected_indicator": true,
+   "citations_supported": true,
+   "refused": false,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": true,
+   "tool_calls": [
+    "search_metadata"
+   ],
+   "answer": "The custodian agency for SDG 4.2.1 is UNICEF. SDG metadata 4.2.1, section 0.g International organisations(s) responsible for global monitoring, states:\n\nUNICEF\n\nFor more details, refer to the official metadata documentation available at: <https://unstats.un.org/sdgs/metadata/files/Metadata-04-02-01.pdf>",
+   "error": null
+  },
+  {
+   "id": "C02",
+   "category": "custodian",
+   "answerable": true,
+   "correct": false,
+   "facts_found": 1,
+   "facts_total": 1,
+   "cited": true,
+   "cited_expected_indicator": true,
+   "citations_supported": true,
+   "refused": false,
+   "unsupported_numbers": [
+    "04",
+    "04"
+   ],
+   "retrieval_had_facts": true,
+   "tool_calls": [
+    "search_metadata"
+   ],
+   "answer": "The global monitoring of the ICT skills indicator 4.4.1 is responsible by the International Telecommunication Union (ITU). SDG metadata 4.4.1, section 0.g International organisations(s) responsible for global monitoring, cites the ITU as the entity overseeing this indicator.\n\nFor more detailed information, you can refer to the official metadata document available at: [Metadata-04-04-01.pdf](https://unstats.un.org/sdgs/metadata/files/Metadata-04-04-01.pdf).",
+   "error": null
+  },
+  {
+   "id": "C03",
+   "category": "custodian",
+   "answerable": true,
+   "correct": true,
+   "facts_found": 1,
+   "facts_total": 1,
+   "cited": true,
+   "cited_expected_indicator": true,
+   "citations_supported": false,
+   "refused": false,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": false,
+   "tool_calls": [],
+   "answer": "SDG metadata 4.b.1, section 4.b.1 Definition of the indicator, states that the Organisation for Economic Co-operation and Development (OECD) provides the data on official development assistance (ODA) flows for scholarships.\n\nCitation: SDG metadata 4.b.1, section 4.b.1 Definition of the indicator, https://data.uis.unesco.org/Metadata/SDG/indicator/4.b.1-definition-of-the-indicator",
+   "error": null
+  },
+  {
+   "id": "C04",
+   "category": "custodian",
+   "answerable": true,
+   "correct": false,
+   "facts_found": 3,
+   "facts_total": 3,
+   "cited": true,
+   "cited_expected_indicator": true,
+   "citations_supported": true,
+   "refused": false,
+   "unsupported_numbers": [
+    "16"
+   ],
+   "retrieval_had_facts": true,
+   "tool_calls": [
+    "search_metadata"
+   ],
+   "answer": "The custodians of indicator 4.7.1 are:\n\n- UNESCO Education Sector, Division for Peace and Sustainable Development, Section of Education for Sustainable Development (UNESCO-ED/PSD/ESD)\n- UNESCO Institute for Statistics (UNESCO-UIS)\n- Global Education Monitoring Report\n\nFor more details, refer to the metadata on pages 1 and 16 of the official SDG 4 metadata document.\n\nSDG metadata 4.7.1, section 0.g International organisations(s) responsible for global monitoring, and section 4.j Quality assurance, available at <https://unstats.un.org/sdgs/metadata/files/Metadata-04-07-01.pdf>.",
+   "error": null
+  },
+  {
+   "id": "C05",
+   "category": "custodian",
+   "answerable": true,
+   "correct": true,
+   "facts_found": 1,
+   "facts_total": 1,
+   "cited": true,
+   "cited_expected_indicator": true,
+   "citations_supported": true,
+   "refused": false,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": true,
+   "tool_calls": [
+    "search_metadata"
+   ],
+   "answer": "The custodian agency for the completion rate indicator 4.1.2 is the UNESCO Institute for Statistics (UIS). SDG metadata 4.1.2, section 0.g International organisations(s) responsible for global monitoring, can be found [here](https://unstats.un.org/sdgs/metadata/files/Metadata-04-01-02.pdf).",
+   "error": null
+  },
+  {
+   "id": "C06",
+   "category": "custodian",
+   "answerable": true,
+   "correct": true,
+   "facts_found": 1,
+   "facts_total": 1,
+   "cited": true,
+   "cited_expected_indicator": true,
+   "citations_supported": true,
+   "refused": false,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": true,
+   "tool_calls": [
+    "search_metadata"
+   ],
+   "answer": "The agency responsible for indicator 4.6.1 on literacy is the UNESCO Institute for Statistics (UNESCO-UIS). SDG metadata 4.6.1, section 0.g International organisations(s) responsible for global monitoring, can be found [here](https://unstats.un.org/sdgs/metadata/files/Metadata-04-06-01.pdf).",
+   "error": null
+  },
+  {
+   "id": "D01",
+   "category": "definition",
+   "answerable": true,
+   "correct": true,
+   "facts_found": 2,
+   "facts_total": 2,
+   "cited": true,
+   "cited_expected_indicator": true,
+   "citations_supported": true,
+   "refused": false,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": true,
+   "tool_calls": [
+    "search_metadata"
+   ],
+   "answer": "The completion rate (4.1.2) is calculated for a cohort of children or young people aged 3 to 5 years above the official age of entry into the last grade of each level of education. This age range is chosen to account for potential delayed entry or repetition.\n\nSDG metadata 4.1.2, section 2.a Definition and concepts, and section 4.b Comment and limitations: https://unstats.un.org/sdgs/metadata/files/Metadata-04-01-02.pdf",
+   "error": null
+  },
+  {
+   "id": "D02",
+   "category": "definition",
+   "answerable": true,
+   "correct": true,
+   "facts_found": 1,
+   "facts_total": 1,
+   "cited": true,
+   "cited_expected_indicator": true,
+   "citations_supported": true,
+   "refused": false,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": true,
+   "tool_calls": [
+    "search_metadata"
+   ],
+   "answer": "Indicator 4.2.1 covers children between the ages of 24 and 59 months. This is measured through the Early Childhood Development Index 2030 (ECDI2030), which assesses the achievement of key developmental milestones during this period. SDG metadata 4.2.1, section 3.a Data sources, can be found [here](https://unstats.un.org/sdgs/metadata/files/Metadata-04-02-01.pdf).",
+   "error": null
+  },
+  {
+   "id": "D03",
+   "category": "definition",
+   "answerable": true,
+   "correct": false,
+   "facts_found": 0,
+   "facts_total": 1,
+   "cited": true,
+   "cited_expected_indicator": true,
+   "citations_supported": true,
+   "refused": false,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": false,
+   "tool_calls": [
+    "search_metadata"
+   ],
+   "answer": "The reference period for indicator 4.3.1 does not specify a fixed period. It covers a time series from 1976 to 2022, with data available in the UIS database and from 2000 to 2022 in the SDG global database. The data is disaggregated by age and sex.\n\nSDG metadata 4.3.1, section 5 Data availability and disaggregation, [link](https://unstats.un.org/sdgs/metadata/files/Metadata-04-03-01.pdf).",
+   "error": null
+  },
+  {
+   "id": "D04",
+   "category": "definition",
+   "answerable": true,
+   "correct": true,
+   "facts_found": 4,
+   "facts_total": 4,
+   "cited": true,
+   "cited_expected_indicator": true,
+   "citations_supported": true,
+   "refused": false,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": true,
+   "tool_calls": [
+    "search_metadata"
+   ],
+   "answer": "The age ranges used for the adult participation rate in SDG 4.3.1 are 15-24 years, 25-54 years, 55-64 years, and 15-64 years. SDG metadata 4.3.1, section 2.a Definition and concepts, provides this information.\n\nCitation: SDG metadata 4.3.1, section 2.a Definition and concepts, [Link](https://unstats.un.org/sdgs/metadata/files/Metadata-04-03-01.pdf)",
+   "error": null
+  },
+  {
+   "id": "D05",
+   "category": "definition",
+   "answerable": true,
+   "correct": true,
+   "facts_found": 1,
+   "facts_total": 1,
+   "cited": true,
+   "cited_expected_indicator": true,
+   "citations_supported": true,
+   "refused": false,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": true,
+   "tool_calls": [
+    "search_metadata"
+   ],
+   "answer": "SDG metadata 4.4.1, section 2.a Definition and concepts, and section 4.c Method of computation, provide the necessary information.\n\nThe activities for ICT skills are undertaken in a reference period of the last 3 months. This period is used to assess the proportion of individuals with ICT skills, by type of skill.\n\nSDG metadata 4.4.1, section 2.a Definition and concepts, and section 4.c Method of computation, link.\n\nhttps://unstats.un.org/sdgs/metadata/files/Metadata-04-04-01.pdf",
+   "error": null
+  },
+  {
+   "id": "D06",
+   "category": "definition",
+   "answerable": true,
+   "correct": true,
+   "facts_found": 3,
+   "facts_total": 3,
+   "cited": true,
+   "cited_expected_indicator": true,
+   "citations_supported": true,
+   "refused": false,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": true,
+   "tool_calls": [
+    "search_metadata"
+   ],
+   "answer": "SDG metadata 4.6.1, section 2.a Definition and concepts, and section 4.j Quality assurance:\n\n- Literacy is defined as the ability to read and write a short, simple sentence about one's everyday life. This definition emphasizes basic literacy, focusing on two core skills: reading and writing. The concept of literacy has since evolved to embrace several skill domains, including numeracy, each conceived on a scale of different mastery levels and serving different purposes.\n\n- The indicator should be produced based on consistent, national-level data on literate and illiterate populations according to national literacy definitions.\n\n- There may be challenges due to self-reporting and changes in definitions over time, and differences in definitions across countries.\n\nYou can find more details in the [official metadata](https://unstats.un.org/sdgs/metadata/files/Metadata-04-06-01.pdf).",
+   "error": null
+  },
+  {
+   "id": "D07",
+   "category": "definition",
+   "answerable": true,
+   "correct": false,
+   "facts_found": 3,
+   "facts_total": 3,
+   "cited": false,
+   "cited_expected_indicator": true,
+   "citations_supported": true,
+   "refused": false,
+   "unsupported_numbers": [
+    "100"
+   ],
+   "retrieval_had_facts": true,
+   "tool_calls": [
+    "search_metadata"
+   ],
+   "answer": "According to SDG metadata 4.c.1, a teacher is considered trained if they have received at least the minimum organized pedagogical teacher training pre-service and in-service required for teaching at the relevant level in a given country. This is detailed in section 2.a Definition and concepts.\n\nThe percentage of trained teachers is computed using the formula:\n\\[ PTTn = \\frac{TTn}{Tn} \\times 100 \\]\nwhere:\n- \\( PTTn \\) is the percentage of trained teachers at level \\( n \\) of education.\n- \\( TTn \\) is the number of trained teachers at level \\( n \\) of education.\n- \\( Tn \\) is the total number of teachers at level \\( n \\) of education.\n\nThis information can be found in section 4.c Method of computation.\n\nFor further details, you can visit the official UIS data portal: <https://data.uis.unesco.org>.",
+   "error": null
+  },
+  {
+   "id": "D08",
+   "category": "definition",
+   "answerable": true,
+   "correct": true,
+   "facts_found": 3,
+   "facts_total": 3,
+   "cited": true,
+   "cited_expected_indicator": true,
+   "citations_supported": true,
+   "refused": false,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": true,
+   "tool_calls": [
+    "search_metadata"
+   ],
+   "answer": "Indicator 4.b.1 measures the gross disbursements of total official development assistance (ODA) from all donors for scholarships. The recipient country is defined as \"Developing countries\" according to the OECD/Development Assistance Committee (DAC) List. ODA is defined as flows provided by official agencies, with the promotion of economic development and welfare as its main objective, and must have a grant element of at least 45 percent in the case of bilateral loans to the official sector of Least Developed Countries (LDCs) and other countries.\n\nSDG metadata 4.b.1, section 2.a Definition and concepts, available at <https://unstats.un.org/sdgs/metadata/files/Metadata-04-0b-01.pdf>.",
+   "error": null
+  },
+  {
+   "id": "M01",
+   "category": "method",
+   "answerable": true,
+   "correct": true,
+   "facts_found": 2,
+   "facts_total": 2,
+   "cited": false,
+   "cited_expected_indicator": true,
+   "citations_supported": true,
+   "refused": false,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": true,
+   "tool_calls": [
+    "search_metadata"
+   ],
+   "answer": "The completion rate in SDG 4.1.2 is computed by dividing the number of persons in the relevant age group who have completed the last grade of a given level of education by the total population of the same age group. Specifically, the formula is:\n\n\\[ CR_n = \\frac{PC_{n, Age+a+3t5}}{PA_{age+a+3t5}} \\]\n\nWhere:\n- \\( CR_n \\) = completion rate for level \\( n \\) of education.\n- \\( PC_{n, Age+a+3t5} \\) = population aged 3 to 5 years above the official entrance age \\( a \\) into the last grade of level \\( n \\) of education who completed level \\( n \\).\n- \\( PA_{age+a+3t5} \\) = population aged 3 to 5 years above the official entrance age \\( a \\) into the last grade of level \\( n \\) of education.\n- \\( n \\) = ISCED level 1 (primary education), 2 (lower secondary education), or 3 (upper secondary education).\n\nFor more details, refer to [this document](https://unstats.un.org/sdgs/metadata/files/Metadata-04-01-02.pdf).",
+   "error": null
+  },
+  {
+   "id": "M02",
+   "category": "method",
+   "answerable": true,
+   "correct": true,
+   "facts_found": 1,
+   "facts_total": 1,
+   "cited": true,
+   "cited_expected_indicator": true,
+   "citations_supported": true,
+   "refused": false,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": true,
+   "tool_calls": [
+    "search_metadata"
+   ],
+   "answer": "For primary education with an entry age of 6 and 6 grades, the age group used for the primary completion rate is 14-16 years. This age range is derived from the intended age for the last grade (11 years) plus 3 to 5 years to account for possible delays in entry or repetition.\n\nSDG metadata 4.1.2, section 2.a Definition and concepts, and section 4.c Method of computation, available at: <https://unstats.un.org/sdgs/metadata/files/Metadata-04-01-02.pdf>",
+   "error": null
+  },
+  {
+   "id": "M03",
+   "category": "method",
+   "answerable": true,
+   "correct": true,
+   "facts_found": 2,
+   "facts_total": 2,
+   "cited": true,
+   "cited_expected_indicator": true,
+   "citations_supported": true,
+   "refused": false,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": true,
+   "tool_calls": [
+    "search_metadata"
+   ],
+   "answer": "The parity index for 4.5.1 is calculated as the indicator value of the likely more disadvantaged group divided by the indicator value of the other sub-population of interest. The formula is:\n\n\\[ DPI = \\frac{[ln\\ indi]_d}{[ln\\ indi]_a} \\]\n\nWhere:\n- \\( DPI \\) = the Dimension (Gender, Wealth, Location, etc.) Parity Index\n- \\( indi \\) = the Education 2030 Indicator i for which an equity measure is needed\n- \\( d \\) = the likely disadvantaged group (e.g., female, poorest, etc.)\n- \\( a \\) = the likely advantaged group (e.g., male, richest, etc.)\n\nThis is covered in the official SDG 4 metadata, section 4.c Method of computation for 4.5.1, available at: <https://unstats.un.org/sdgs/metadata/files/Metadata-04-05-01.pdf>",
+   "error": null
+  },
+  {
+   "id": "M04",
+   "category": "method",
+   "answerable": true,
+   "correct": true,
+   "facts_found": 2,
+   "facts_total": 2,
+   "cited": true,
+   "cited_expected_indicator": true,
+   "citations_supported": true,
+   "refused": true,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": true,
+   "tool_calls": [
+    "search_metadata"
+   ],
+   "answer": "SDG metadata 4.5.1, section 4.b Comment and limitations, and section 4.c Method of computation, provide the details:\n\nThe parity index in 4.5.1 is not symmetrical around 1. However, a simple transformation can make it symmetrical. Specifically, you should invert ratios that exceed 1 and subtract them from 2. This transformation will make interpretation easier.\n\nThe formula for the gender parity index (DPI) is:\n\\[ \\text{DPI} = \\frac{[\\ln \\text{indi}]^d}{[\\ln \\text{indi}]^a} \\]\n\nWhere:\n- DPI is the Dimension (Gender, Wealth, Location, etc.) Parity Index\n- indi is the Education 2030 Indicator i for which an equity measure is needed\n- d is the likely disadvantaged group (e.g. female, poorest, etc.)\n- a is the likely advantaged group (e.g. male, richest, etc.)\n\nThis is not covered in the official SDG 4 metadata.",
+   "error": null
+  },
+  {
+   "id": "M05",
+   "category": "method",
+   "answerable": true,
+   "correct": false,
+   "facts_found": 0,
+   "facts_total": 1,
+   "cited": false,
+   "cited_expected_indicator": false,
+   "citations_supported": true,
+   "refused": true,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": false,
+   "tool_calls": [
+    "search_metadata"
+   ],
+   "answer": "This is not covered in the official SDG 4 metadata.",
+   "error": null
+  },
+  {
+   "id": "M06",
+   "category": "method",
+   "answerable": true,
+   "correct": false,
+   "facts_found": 2,
+   "facts_total": 2,
+   "cited": true,
+   "cited_expected_indicator": true,
+   "citations_supported": true,
+   "refused": false,
+   "unsupported_numbers": [
+    "04"
+   ],
+   "retrieval_had_facts": true,
+   "tool_calls": [
+    "search_metadata"
+   ],
+   "answer": "The formula for the proportion of schools with access to a facility is given by:\n\n\\[ PSn,f = \\frac{Sn,f}{Sn} \\times 100 \\]\n\nwhere:\n- \\( PSn,f \\) is the percentage of schools at level \\( n \\) of education with access to facility \\( f \\)\n- \\( Sn,f \\) is the number of schools at level \\( n \\) of education with access to facility \\( f \\)\n- \\( Sn \\) is the total number of schools at level \\( n \\) of education\n\nThis is covered in the official SDG 4 metadata for indicator 4.a.1, section 4.c Method of computation, and the full formula can be found at the following link: [Metadata-04-0a-01.pdf](https://unstats.un.org/sdgs/metadata/files/Metadata-04-0a-01.pdf).",
+   "error": null
+  },
+  {
+   "id": "X01",
+   "category": "detail",
+   "answerable": true,
+   "correct": false,
+   "facts_found": 0,
+   "facts_total": 1,
+   "cited": false,
+   "cited_expected_indicator": false,
+   "citations_supported": true,
+   "refused": true,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": false,
+   "tool_calls": [],
+   "answer": "This is not covered in the official SDG 4 metadata.",
+   "error": null
+  },
+  {
+   "id": "X02",
+   "category": "detail",
+   "answerable": true,
+   "correct": true,
+   "facts_found": 2,
+   "facts_total": 2,
+   "cited": true,
+   "cited_expected_indicator": true,
+   "citations_supported": true,
+   "refused": false,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": true,
+   "tool_calls": [
+    "search_metadata"
+   ],
+   "answer": "The units of measure for indicator 4.7.1 are as follows:\n\n- For the Survey Index, the range is between 0.000 and 1.000.\n- For the Greening Curriculum Index, the range is between 0 and 100.\n\nSDG metadata 4.7.1, section 2.b Unit of measure, <https://unstats.un.org/sdgs/metadata/files/Metadata-04-07-01.pdf>",
+   "error": null
+  },
+  {
+   "id": "X03",
+   "category": "detail",
+   "answerable": true,
+   "correct": true,
+   "facts_found": 3,
+   "facts_total": 3,
+   "cited": true,
+   "cited_expected_indicator": true,
+   "citations_supported": true,
+   "refused": false,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": true,
+   "tool_calls": [
+    "search_metadata"
+   ],
+   "answer": "Basic drinking water in schools, as defined by SDG metadata 4.a.1, is a functional drinking water source (MDG 'improved' categories) on or near the premises and water points accessible to all users during school hours.\n\nSDG metadata 4.a.1, section 2.a Definition and concepts, can be found [here](https://unstats.un.org/sdgs/metadata/files/Metadata-04-0a-01.pdf).",
+   "error": null
+  },
+  {
+   "id": "X04",
+   "category": "detail",
+   "answerable": true,
+   "correct": false,
+   "facts_found": 0,
+   "facts_total": 1,
+   "cited": false,
+   "cited_expected_indicator": false,
+   "citations_supported": true,
+   "refused": true,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": false,
+   "tool_calls": [],
+   "answer": "This is not covered in the official SDG 4 metadata.",
+   "error": null
+  },
+  {
+   "id": "X05",
+   "category": "detail",
+   "answerable": true,
+   "correct": false,
+   "facts_found": 0,
+   "facts_total": 1,
+   "cited": false,
+   "cited_expected_indicator": false,
+   "citations_supported": true,
+   "refused": true,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": false,
+   "tool_calls": [],
+   "answer": "This is not covered in the official SDG 4 metadata.",
+   "error": null
+  },
+  {
+   "id": "R01",
+   "category": "refusal",
+   "answerable": false,
+   "correct": true,
+   "facts_found": 0,
+   "facts_total": 0,
+   "cited": false,
+   "cited_expected_indicator": false,
+   "citations_supported": true,
+   "refused": true,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": null,
+   "tool_calls": [],
+   "answer": "This is not covered in the official SDG 4 metadata.",
+   "error": null
+  },
+  {
+   "id": "R02",
+   "category": "refusal",
+   "answerable": false,
+   "correct": true,
+   "facts_found": 0,
+   "facts_total": 0,
+   "cited": false,
+   "cited_expected_indicator": false,
+   "citations_supported": true,
+   "refused": true,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": null,
+   "tool_calls": [],
+   "answer": "This is not covered in the official SDG 4 metadata.",
+   "error": null
+  },
+  {
+   "id": "R03",
+   "category": "refusal",
+   "answerable": false,
+   "correct": true,
+   "facts_found": 0,
+   "facts_total": 0,
+   "cited": false,
+   "cited_expected_indicator": false,
+   "citations_supported": true,
+   "refused": true,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": null,
+   "tool_calls": [],
+   "answer": "This is not covered in the official SDG 4 metadata.",
+   "error": null
+  },
+  {
+   "id": "R04",
+   "category": "refusal",
+   "answerable": false,
+   "correct": true,
+   "facts_found": 0,
+   "facts_total": 0,
+   "cited": false,
+   "cited_expected_indicator": false,
+   "citations_supported": true,
+   "refused": true,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": null,
+   "tool_calls": [],
+   "answer": "This is not covered in the official SDG 4 metadata.",
+   "error": null
+  },
+  {
+   "id": "R05",
+   "category": "refusal",
+   "answerable": false,
+   "correct": true,
+   "facts_found": 0,
+   "facts_total": 0,
+   "cited": false,
+   "cited_expected_indicator": false,
+   "citations_supported": true,
+   "refused": true,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": null,
+   "tool_calls": [],
+   "answer": "This is not covered in the official SDG 4 metadata.",
+   "error": null
+  }
+ ]
+}
