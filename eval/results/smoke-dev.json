@@ -1,0 +1,159 @@
+{
+ "run": {
+  "questions": "questions.json",
+  "model": "phi4-mini",
+  "endpoint": "Ollama on GitHub Actions (CPU)",
+  "date": "2026-12-05",
+  "commit": "a96e79d"
+ },
+ "summary": {
+  "n_questions": 2,
+  "n_errors": 0,
+  "overall_accuracy": {
+   "k": 0,
+   "n": 2,
+   "rate": 0.0,
+   "ci95": [
+    0.0,
+    0.658
+   ]
+  },
+  "answerable": {
+   "answer_accuracy": {
+    "k": 0,
+    "n": 2,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.658
+    ]
+   },
+   "facts_complete": {
+    "k": 0,
+    "n": 2,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.658
+    ]
+   },
+   "mean_fact_recall": 0.0,
+   "citation_present": {
+    "k": 0,
+    "n": 2,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.658
+    ]
+   },
+   "citation_expected_indicator": {
+    "k": 2,
+    "n": 2,
+    "rate": 1.0,
+    "ci95": [
+     0.342,
+     1.0
+    ]
+   },
+   "citations_supported": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "false_refusal": {
+    "k": 0,
+    "n": 2,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.658
+    ]
+   },
+   "agent_retrieved_facts": {
+    "k": 0,
+    "n": 2,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.658
+    ]
+   },
+   "wrong_due_to_retrieval": 2,
+   "wrong_due_to_generation": 0
+  },
+  "refusal_questions": {
+   "correct_refusal": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "unsupported_number_rate": {
+   "k": 0,
+   "n": 2,
+   "rate": 0.0,
+   "ci95": [
+    0.0,
+    0.658
+   ]
+  },
+  "mean_tool_calls": 0.0,
+  "by_category": {
+   "custodian": {
+    "k": 0,
+    "n": 2,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.658
+    ]
+   }
+  }
+ },
+ "not_run": [],
+ "items": [
+  {
+   "id": "C01",
+   "category": "custodian",
+   "answerable": true,
+   "correct": false,
+   "facts_found": 0,
+   "facts_total": 1,
+   "cited": false,
+   "cited_expected_indicator": true,
+   "citations_supported": true,
+   "refused": false,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": false,
+   "tool_calls": [],
+   "answer": "search_metadata {\"query\":\"custodian agency for indicator 4.2.1\"}",
+   "error": null
+  },
+  {
+   "id": "C02",
+   "category": "custodian",
+   "answerable": true,
+   "correct": false,
+   "facts_found": 0,
+   "facts_total": 1,
+   "cited": false,
+   "cited_expected_indicator": true,
+   "citations_supported": true,
+   "refused": false,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": false,
+   "tool_calls": [],
+   "answer": "search_metadata {\"query\":\"global monitoring ICT skills indicator 4.4.1\"}",
+   "error": null
+  }
+ ]
+}
