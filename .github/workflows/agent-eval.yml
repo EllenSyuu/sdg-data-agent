@@ -1,8 +1,8 @@
 name: Agent evaluation (manual)
 
-# Runs the full agent on one question set with GitHub Models (free tier, the
-# workflow's own GITHUB_TOKEN; no secrets, no paid services). Manual only, so
-# model calls happen exactly when someone asks for them.
+# Runs the full agent on one question set with Microsoft's open Phi-4-mini model,
+# served locally on the runner by Ollama: no API key, no paid service. Manual
+# only, so model calls happen exactly when someone asks for them.
 on:
   workflow_dispatch:
     inputs:
@@ -12,15 +12,14 @@ on:
         options: [dev, holdout]
         default: dev
       model:
-        description: "GitHub Models model id"
-        default: openai/gpt-4.1-mini
+        description: "Ollama model tag"
+        default: phi4-mini
       limit:
         description: "Only the first N questions (0 = all); use 2 for a smoke test"
         default: "0"
 
 permissions:
   contents: write   # commit the results file
-  models: read      # call GitHub Models with GITHUB_TOKEN
 
 concurrency:
   group: agent-eval
@@ -29,7 +28,12 @@ concurrency:
 jobs:
   evaluate:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 120
+    env:
+      SDG_AGENT_BASE_URL: http://localhost:11434/v1
+      SDG_AGENT_MODEL: ${{ inputs.model }}
+      SDG_AGENT_PROVIDER: Ollama on GitHub Actions (CPU)
+      OLLAMA_MODELS: /home/runner/ollama-models
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -40,33 +44,37 @@ jobs:
         with:
           path: corpus/pdf
           key: un-metadata-${{ hashFiles('corpus/sources.json') }}
+      - uses: actions/cache@v4
+        with:
+          path: /home/runner/ollama-models
+          key: ollama-${{ inputs.model }}
       - run: pip install -e .
       - run: |
           sdg-agent fetch
           sdg-agent build
-      - name: Check the model endpoint (one request)
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SDG_AGENT_MODEL: ${{ inputs.model }}
-        run: sdg-agent ping
+      - name: Start a local model server
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          sudo systemctl stop ollama || true
+          OLLAMA_CONTEXT_LENGTH=8192 nohup ollama serve > ollama.log 2>&1 &
+          sleep 5
+          ollama pull "$SDG_AGENT_MODEL"
+          sdg-agent ping
       - name: Evaluate
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SDG_AGENT_MODEL: ${{ inputs.model }}
         run: |
           if [ "${{ inputs.split }}" = "dev" ]; then Q=eval/questions.json; else Q=eval/holdout.json; fi
           OUT="eval/results/agent-${{ inputs.split }}.json"
-          [ "${{ inputs.limit }}" != "0" ] && OUT="eval/results/smoke-${{ inputs.split }}.json"
+          if [ "${{ inputs.limit }}" != "0" ]; then OUT="eval/results/smoke-${{ inputs.split }}.json"; fi
           echo "OUT=$OUT" >> "$GITHUB_ENV"
-          # ~15 requests/minute on the free tier, up to 3 requests per question
-          sdg-agent eval --agent --questions "$Q" --pace 8 --limit "${{ inputs.limit }}" --out "$OUT"
+          sdg-agent eval --agent --questions "$Q" --limit "${{ inputs.limit }}" --out "$OUT"
           python -c "import json;print(json.dumps(json.load(open('$OUT')).get('summary'),indent=1))" >> "$GITHUB_STEP_SUMMARY"
       - name: Commit results (also partial ones)
         if: always()
         run: |
+          [ -n "$OUT" ] && [ -f "$OUT" ] || exit 0
           git config user.name "Ziyi Zhou"
           git config user.email "204588615+EllenSyuu@users.noreply.github.com"
-          git add eval/results/
+          git add "$OUT"
           git commit -m "Agent evaluation: ${{ inputs.split }} set, ${{ inputs.model }}" || exit 0
           git pull --rebase
           git push
