@@ -65,6 +65,23 @@ def cmd_ask(args) -> int:
     return 0 if rep.ok else 1
 
 
+def cmd_ping(args) -> int:
+    """One minimal request to the model endpoint: status, content type, start of body."""
+    import os
+
+    import httpx
+
+    base = os.getenv("SDG_AGENT_BASE_URL", "https://models.github.ai/inference").rstrip("/")
+    model = os.getenv("SDG_AGENT_MODEL", "openai/gpt-4.1-mini")
+    r = httpx.post(f"{base}/chat/completions", timeout=60,
+                   headers={"Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}",
+                            "Content-Type": "application/json"},
+                   json={"model": model, "messages": [{"role": "user", "content": "Reply with OK."}],
+                         "max_tokens": 5})
+    print(r.status_code, r.headers.get("content-type"), r.text[:300].replace("\n", " "))
+    return 0 if r.status_code == 200 and "json" in r.headers.get("content-type", "") else 1
+
+
 def cmd_eval(args) -> int:
     questions = load_questions(Path(args.questions))
     if args.agent:
@@ -116,6 +133,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("query")
     s.add_argument("--indicator")
     s.add_argument("-k", type=int, default=5)
+    sub.add_parser("ping", help="check that the model endpoint answers (one request)")
     a = sub.add_parser("ask", help="ask the agent (needs a model, see README)")
     a.add_argument("question")
     e = sub.add_parser("eval", help="evaluate retrieval (default) or the full agent (--agent)")
@@ -126,7 +144,7 @@ def main(argv: list[str] | None = None) -> int:
     e.add_argument("--out")
     args = p.parse_args(argv)
     return {"fetch": cmd_fetch, "build": cmd_build, "search": cmd_search,
-            "ask": cmd_ask, "eval": cmd_eval}[args.cmd](args)
+            "ask": cmd_ask, "eval": cmd_eval, "ping": cmd_ping}[args.cmd](args)
 
 
 if __name__ == "__main__":

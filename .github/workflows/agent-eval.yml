@@ -44,6 +44,11 @@ jobs:
       - run: |
           sdg-agent fetch
           sdg-agent build
+      - name: Check the model endpoint (one request)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SDG_AGENT_MODEL: ${{ inputs.model }}
+        run: sdg-agent ping
       - name: Evaluate
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
