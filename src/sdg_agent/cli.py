@@ -103,7 +103,7 @@ def cmd_eval(args) -> int:
         questions = questions[: args.limit] if args.limit else questions
         meta = {
             "questions": Path(args.questions).name,
-            "model": os.getenv("SDG_AGENT_MODEL", "phi4-mini"),
+            "model": os.getenv("SDG_AGENT_MODEL", "qwen2.5:7b"),
             "endpoint": os.getenv("SDG_AGENT_PROVIDER", "OpenAI-compatible"),
             "date": datetime.date.today().isoformat(),
             "commit": os.getenv("GITHUB_SHA", "local")[:7],

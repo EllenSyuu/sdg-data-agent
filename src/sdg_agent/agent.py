@@ -41,7 +41,7 @@ Rules:
 """
 
 
-DEFAULT_MODEL = "phi4-mini"
+DEFAULT_MODEL = "qwen2.5:7b"
 
 # Bounded tool use: enough for search -> read a section -> answer, and a cap on
 # model requests per question.
@@ -108,7 +108,7 @@ def default_client():
       endpoint, e.g. a local Ollama server ``http://localhost:11434/v1``
     * ``AZURE_OPENAI_ENDPOINT``: Azure OpenAI / Azure AI Foundry (key or Entra ID)
     * ``OPENAI_API_KEY``: OpenAI
-    Model: ``SDG_AGENT_MODEL`` (default ``phi4-mini``, Microsoft's open Phi-4-mini).
+    Model: ``SDG_AGENT_MODEL`` (default ``qwen2.5:7b``, an open model with native tool calling).
     """
     from agent_framework.openai import OpenAIChatCompletionClient
 

@@ -1,6 +1,6 @@
 name: Agent evaluation (manual)
 
-# Runs the full agent on one question set with Microsoft's open Phi-4-mini model,
+# Runs the full agent on one question set with an open model (default Qwen2.5-7B),
 # served locally on the runner by Ollama: no API key, no paid service. Manual
 # only, so model calls happen exactly when someone asks for them.
 on:
@@ -13,7 +13,7 @@ on:
         default: dev
       model:
         description: "Ollama model tag"
-        default: phi4-mini
+        default: qwen2.5:7b
       limit:
         description: "Only the first N questions (0 = all); use 2 for a smoke test"
         default: "0"
