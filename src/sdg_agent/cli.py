@@ -133,6 +133,17 @@ def cmd_eval(args) -> int:
     return 0
 
 
+def cmd_rescore(args) -> int:
+    from .evaluate import rescore
+
+    path = Path(args.results)
+    data = json.loads(path.read_text())
+    out = rescore(data, load_questions(ROOT / "eval" / ("questions.json" if "dev" in path.name else "holdout.json")))
+    path.write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    print(json.dumps(out["summary"]["overall_accuracy"]))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="sdg-agent", description=__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -144,6 +155,8 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--indicator")
     s.add_argument("-k", type=int, default=5)
     sub.add_parser("ping", help="check that the model endpoint answers (one request)")
+    rs = sub.add_parser("rescore", help="re-apply the current number rule to a saved agent run")
+    rs.add_argument("results")
     a = sub.add_parser("ask", help="ask the agent (needs a model, see README)")
     a.add_argument("question")
     e = sub.add_parser("eval", help="evaluate retrieval (default) or the full agent (--agent)")
@@ -154,7 +167,7 @@ def main(argv: list[str] | None = None) -> int:
     e.add_argument("--out")
     args = p.parse_args(argv)
     return {"fetch": cmd_fetch, "build": cmd_build, "search": cmd_search,
-            "ask": cmd_ask, "eval": cmd_eval, "ping": cmd_ping}[args.cmd](args)
+            "ask": cmd_ask, "eval": cmd_eval, "ping": cmd_ping, "rescore": cmd_rescore}[args.cmd](args)
 
 
 if __name__ == "__main__":

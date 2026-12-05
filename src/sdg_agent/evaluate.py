@@ -9,8 +9,10 @@ Scoring is rule-based and reproducible, not LLM-as-judge:
 * citation: present, names the expected indicator, and points to a section the
   agent actually retrieved.
 * unsupported number: a figure in the answer found in no retrieved passage.
-* error analysis: a wrong answer is a *retrieval miss* if no passage the agent
-  retrieved contained the facts, otherwise a *generation miss*.
+* error analysis: a wrong answer is *no tool call* (answered or refused without
+  searching), a *retrieval miss* (searched, but no retrieved passage held the
+  facts) or a *generation* error (the facts were retrieved but the answer was
+  incomplete or added an unsupported number).
 
 Proportions are reported with Wilson 95% intervals, since n is small.
 """
@@ -23,7 +25,7 @@ import math
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from .guard import normalise
+from .guard import normalise, numbers
 from .search import Index
 
 DEFAULT_QUESTIONS = Path(__file__).resolve().parents[2] / "eval" / "questions.json"
@@ -143,8 +145,9 @@ def summarise(graded: list[Graded]) -> dict:
             "citations_supported": rate(sum(g.citations_supported for g in cited), len(cited)),
             "false_refusal": rate(sum(g.refused for g in ans), len(ans)),
             "agent_retrieved_facts": rate(sum(bool(g.retrieval_had_facts) for g in ans), len(ans)),
-            "wrong_due_to_retrieval": sum(g.retrieval_had_facts is False for g in wrong),
-            "wrong_due_to_generation": sum(g.retrieval_had_facts is True for g in wrong),
+            "wrong_no_tool_call": sum(not g.tool_calls for g in wrong),
+            "wrong_retrieval_miss": sum(bool(g.tool_calls) and g.retrieval_had_facts is False for g in wrong),
+            "wrong_generation": sum(bool(g.tool_calls) and g.retrieval_had_facts is True for g in wrong),
         },
         "refusal_questions": {
             "correct_refusal": rate(sum(g.correct for g in ref), len(ref)),
@@ -197,3 +200,29 @@ async def evaluate_agent(assistant, questions: list[dict], pace: float = 0.0, re
     done_ids = {g.id for g in graded}
     return {"summary": summarise(graded), "not_run": [q["id"] for q in questions if q["id"] not in done_ids],
             "items": [asdict(g) for g in graded]}
+
+
+def rescore(result: dict, questions: list[dict]) -> dict:
+    """Re-apply the current number rule to saved answers.
+
+    The retrieved passages are not stored, so a number can only be *cleared* here
+    (when the current rule no longer counts it, e.g. digits inside a file name),
+    never newly flagged. Facts, citations and refusals are unchanged.
+    """
+    byid = {q["id"]: q for q in questions}
+    items = []
+    for it in result["items"]:
+        it = dict(it)
+        if not it.get("error"):
+            current = set(numbers(it["answer"]))
+            it["unsupported_numbers"] = [n for n in it["unsupported_numbers"] if n in current]
+            q = byid[it["id"]]
+            if q.get("refuse"):
+                it["correct"] = it["refused"] and not it["unsupported_numbers"]
+            else:
+                it["correct"] = (it["facts_found"] == it["facts_total"] and it["cited_expected_indicator"]
+                                 and not it["unsupported_numbers"])
+        items.append(it)
+    graded = [Graded(**it) for it in items]
+    return {**result, "scoring": "rescored with the current number rule", "summary": summarise(graded),
+            "items": items}

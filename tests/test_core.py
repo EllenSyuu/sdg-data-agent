@@ -124,7 +124,7 @@ def test_summary_keeps_errors_out_of_denominators():
     s = summarise([ok, miss, ref, failed({"id": "d", "category": "method", "facts": [["q"]]}, "RateLimitError")])
     assert s["n_errors"] == 1
     assert s["answerable"]["answer_accuracy"]["n"] == 2
-    assert s["answerable"]["wrong_due_to_retrieval"] == 1
+    assert s["answerable"]["wrong_retrieval_miss"] == 1
     assert s["refusal_questions"]["correct_refusal"]["k"] == 1
     assert s["overall_accuracy"] == {"k": 2, "n": 3, "rate": 0.667, "ci95": s["overall_accuracy"]["ci95"]}
 
@@ -140,3 +140,18 @@ def test_failing_model_is_recorded_as_error_not_answer():
     out = asyncio.run(evaluate_agent(Down(), [{"id": "a", "category": "refusal", "question": "q", "refuse": True}],
                                     retries=0))
     assert out["summary"]["n_errors"] == 1 and out["items"][0]["error"].startswith("RuntimeError")
+
+
+def test_file_names_in_links_are_not_numeric_claims():
+    ans = "See [Metadata-04-04-01.pdf](https://unstats.un.org/x/Metadata-04-04-01.pdf) and Metadata-04-0a-01.pdf"
+    assert guard.check(ans, []).ungrounded_numbers == []
+
+
+def test_rescore_only_clears_numbers():
+    from sdg_agent.evaluate import rescore
+    item = dict(id="a", category="custodian", answerable=True, correct=False, facts_found=1, facts_total=1,
+                cited=True, cited_expected_indicator=True, citations_supported=True, refused=False,
+                unsupported_numbers=["04", "87.5"], retrieval_had_facts=True, tool_calls=["search_metadata"],
+                answer="ITU, about 87.5% ([Metadata-04-04-01.pdf](https://x/y.pdf))", error=None)
+    out = rescore({"items": [item]}, [{"id": "a", "category": "custodian", "indicator": "4.4.1", "facts": [["ITU"]]}])
+    assert out["items"][0]["unsupported_numbers"] == ["87.5"] and not out["items"][0]["correct"]

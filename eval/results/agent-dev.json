@@ -10,22 +10,22 @@
   "n_questions": 30,
   "n_errors": 0,
   "overall_accuracy": {
-   "k": 21,
+   "k": 23,
    "n": 30,
-   "rate": 0.7,
+   "rate": 0.767,
    "ci95": [
-    0.521,
-    0.833
+    0.591,
+    0.882
    ]
   },
   "answerable": {
    "answer_accuracy": {
-    "k": 16,
+    "k": 18,
     "n": 25,
-    "rate": 0.64,
+    "rate": 0.72,
     "ci95": [
-     0.445,
-     0.798
+     0.524,
+     0.857
     ]
    },
    "facts_complete": {
@@ -83,8 +83,9 @@
      0.885
     ]
    },
-   "wrong_due_to_retrieval": 5,
-   "wrong_due_to_generation": 4
+   "wrong_no_tool_call": 3,
+   "wrong_retrieval_miss": 2,
+   "wrong_generation": 2
   },
   "refusal_questions": {
    "correct_refusal": {
@@ -98,23 +99,23 @@
    }
   },
   "unsupported_number_rate": {
-   "k": 4,
+   "k": 2,
    "n": 30,
-   "rate": 0.133,
+   "rate": 0.067,
    "ci95": [
-    0.053,
-    0.297
+    0.018,
+    0.213
    ]
   },
   "mean_tool_calls": 0.7,
   "by_category": {
    "custodian": {
-    "k": 4,
+    "k": 5,
     "n": 6,
-    "rate": 0.667,
+    "rate": 0.833,
     "ci95": [
-     0.3,
-     0.903
+     0.436,
+     0.97
     ]
    },
    "definition": {
@@ -136,12 +137,12 @@
     ]
    },
    "method": {
-    "k": 4,
+    "k": 5,
     "n": 6,
-    "rate": 0.667,
+    "rate": 0.833,
     "ci95": [
-     0.3,
-     0.903
+     0.436,
+     0.97
     ]
    },
    "refusal": {
@@ -180,17 +181,14 @@
    "id": "C02",
    "category": "custodian",
    "answerable": true,
-   "correct": false,
+   "correct": true,
    "facts_found": 1,
    "facts_total": 1,
    "cited": true,
    "cited_expected_indicator": true,
    "citations_supported": true,
    "refused": false,
-   "unsupported_numbers": [
-    "04",
-    "04"
-   ],
+   "unsupported_numbers": [],
    "retrieval_had_facts": true,
    "tool_calls": [
     "search_metadata"
@@ -527,16 +525,14 @@
    "id": "M06",
    "category": "method",
    "answerable": true,
-   "correct": false,
+   "correct": true,
    "facts_found": 2,
    "facts_total": 2,
    "cited": true,
    "cited_expected_indicator": true,
    "citations_supported": true,
    "refused": false,
-   "unsupported_numbers": [
-    "04"
-   ],
+   "unsupported_numbers": [],
    "retrieval_had_facts": true,
    "tool_calls": [
     "search_metadata"
@@ -718,5 +714,6 @@
    "answer": "This is not covered in the official SDG 4 metadata.",
    "error": null
   }
- ]
+ ],
+ "scoring": "rescored with the current number rule"
 }

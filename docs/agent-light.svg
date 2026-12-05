@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-label="End-to-end agent results by question set">
+<rect width="760" height="420" fill="#ffffff"/>
+<text x="64" y="30" font-size="17" font-weight="600" fill="#191919">End-to-end agent answers, scored by rules</text>
+<text x="64" y="52" font-size="13" fill="#666666">qwen2.5:7b, run locally. Bars: share of questions; whiskers: Wilson 95% intervals.</text>
+<rect x="64" y="66" width="12" height="12" rx="3" fill="#257de0"/>
+<text x="82" y="76.5" font-size="13" fill="#191919">Development set (n = 30)</text>
+<rect x="304.0" y="66" width="12" height="12" rx="3" fill="#f47230"/>
+<text x="322.0" y="76.5" font-size="13" fill="#191919">Held-out set (n = 15)</text>
+<line x1="64" x2="736" y1="360.0" y2="360.0" stroke="#e6e6e6"/>
+<text x="54" y="364.0" font-size="12" text-anchor="end" fill="#666666">0%</text>
+<line x1="64" x2="736" y1="299.0" y2="299.0" stroke="#e6e6e6"/>
+<text x="54" y="303.0" font-size="12" text-anchor="end" fill="#666666">25%</text>
+<line x1="64" x2="736" y1="238.0" y2="238.0" stroke="#e6e6e6"/>
+<text x="54" y="242.0" font-size="12" text-anchor="end" fill="#666666">50%</text>
+<line x1="64" x2="736" y1="177.0" y2="177.0" stroke="#e6e6e6"/>
+<text x="54" y="181.0" font-size="12" text-anchor="end" fill="#666666">75%</text>
+<line x1="64" x2="736" y1="116.0" y2="116.0" stroke="#e6e6e6"/>
+<text x="54" y="120.0" font-size="12" text-anchor="end" fill="#666666">100%</text>
+<path d="M91.0,360 V188.3 Q91.0,184.3 95.0,184.3 H143.0 Q147.0,184.3 147.0,188.3 V360 Z" fill="#257de0"/>
+<line x1="119.0" x2="119.0" y1="232.1" y2="150.9" stroke="#191919" stroke-width="1.5"/>
+<line x1="114.0" x2="124.0" y1="232.1" y2="232.1" stroke="#191919" stroke-width="1.5"/>
+<line x1="114.0" x2="124.0" y1="150.9" y2="150.9" stroke="#191919" stroke-width="1.5"/>
+<text x="119.0" y="143.9" font-size="12" font-weight="600" text-anchor="middle" fill="#191919">18/25</text>
+<path d="M149.0,360 V160.7 Q149.0,156.7 153.0,156.7 H201.0 Q205.0,156.7 205.0,160.7 V360 Z" fill="#f47230"/>
+<line x1="177.0" x2="177.0" y1="225.3" y2="127.5" stroke="#191919" stroke-width="1.5"/>
+<line x1="172.0" x2="182.0" y1="225.3" y2="225.3" stroke="#191919" stroke-width="1.5"/>
+<line x1="172.0" x2="182.0" y1="127.5" y2="127.5" stroke="#191919" stroke-width="1.5"/>
+<text x="177.0" y="120.5" font-size="12" font-weight="600" text-anchor="middle" fill="#191919">10/12</text>
+<text x="148.0" y="384" font-size="13" text-anchor="middle" fill="#191919">Answer correct</text>
+<path d="M259.0,360 V132.9 Q259.0,128.9 263.0,128.9 H311.0 Q315.0,128.9 315.0,132.9 V360 Z" fill="#257de0"/>
+<line x1="287.0" x2="287.0" y1="176.0" y2="118.2" stroke="#191919" stroke-width="1.5"/>
+<line x1="282.0" x2="292.0" y1="176.0" y2="176.0" stroke="#191919" stroke-width="1.5"/>
+<line x1="282.0" x2="292.0" y1="118.2" y2="118.2" stroke="#191919" stroke-width="1.5"/>
+<text x="287.0" y="111.2" font-size="12" font-weight="600" text-anchor="middle" fill="#191919">18/19</text>
+<path d="M317.0,360 V120.0 Q317.0,116.0 321.0,116.0 H369.0 Q373.0,116.0 373.0,120.0 V360 Z" fill="#f47230"/>
+<line x1="345.0" x2="345.0" y1="189.0" y2="116.0" stroke="#191919" stroke-width="1.5"/>
+<line x1="340.0" x2="350.0" y1="189.0" y2="189.0" stroke="#191919" stroke-width="1.5"/>
+<line x1="340.0" x2="350.0" y1="116.0" y2="116.0" stroke="#191919" stroke-width="1.5"/>
+<text x="345.0" y="109.0" font-size="12" font-weight="600" text-anchor="middle" fill="#191919">9/9</text>
+<text x="316.0" y="384" font-size="13" text-anchor="middle" fill="#191919">Citation supported</text>
+<path d="M427.0,360 V120.0 Q427.0,116.0 431.0,116.0 H479.0 Q483.0,116.0 483.0,120.0 V360 Z" fill="#257de0"/>
+<line x1="455.0" x2="455.0" y1="221.9" y2="116.0" stroke="#191919" stroke-width="1.5"/>
+<line x1="450.0" x2="460.0" y1="221.9" y2="221.9" stroke="#191919" stroke-width="1.5"/>
+<line x1="450.0" x2="460.0" y1="116.0" y2="116.0" stroke="#191919" stroke-width="1.5"/>
+<text x="455.0" y="109.0" font-size="12" font-weight="600" text-anchor="middle" fill="#191919">5/5</text>
+<path d="M485.0,360 V120.0 Q485.0,116.0 489.0,116.0 H537.0 Q541.0,116.0 541.0,120.0 V360 Z" fill="#f47230"/>
+<line x1="513.0" x2="513.0" y1="253.1" y2="116.0" stroke="#191919" stroke-width="1.5"/>
+<line x1="508.0" x2="518.0" y1="253.1" y2="253.1" stroke="#191919" stroke-width="1.5"/>
+<line x1="508.0" x2="518.0" y1="116.0" y2="116.0" stroke="#191919" stroke-width="1.5"/>
+<text x="513.0" y="109.0" font-size="12" font-weight="600" text-anchor="middle" fill="#191919">3/3</text>
+<text x="484.0" y="384" font-size="13" text-anchor="middle" fill="#191919">Correct refusal</text>
+<path d="M595.0,360 V136.3 Q595.0,132.3 599.0,132.3 H647.0 Q651.0,132.3 651.0,136.3 V360 Z" fill="#257de0"/>
+<line x1="623.0" x2="623.0" y1="168.0" y2="120.4" stroke="#191919" stroke-width="1.5"/>
+<line x1="618.0" x2="628.0" y1="168.0" y2="168.0" stroke="#191919" stroke-width="1.5"/>
+<line x1="618.0" x2="628.0" y1="120.4" y2="120.4" stroke="#191919" stroke-width="1.5"/>
+<text x="623.0" y="113.4" font-size="12" font-weight="600" text-anchor="middle" fill="#191919">28/30</text>
+<path d="M653.0,360 V120.0 Q653.0,116.0 657.0,116.0 H705.0 Q709.0,116.0 709.0,120.0 V360 Z" fill="#f47230"/>
+<line x1="681.0" x2="681.0" y1="165.8" y2="116.0" stroke="#191919" stroke-width="1.5"/>
+<line x1="676.0" x2="686.0" y1="165.8" y2="165.8" stroke="#191919" stroke-width="1.5"/>
+<line x1="676.0" x2="686.0" y1="116.0" y2="116.0" stroke="#191919" stroke-width="1.5"/>
+<text x="681.0" y="109.0" font-size="12" font-weight="600" text-anchor="middle" fill="#191919">15/15</text>
+<text x="652.0" y="384" font-size="13" text-anchor="middle" fill="#191919">No unsupported number</text>
+<line x1="64" x2="736" y1="360" y2="360" stroke="#666666"/>
+</svg>

@@ -71,10 +71,11 @@ class MetadataTools:
     def _show(self, sections) -> str:
         blocks = []
         for s in sections:
-            self.seen.append(s.text)
+            block = f"[{s.cite} | page {s.page} | {s.url}]\n{s.text}"
+            self.seen.append(block)  # exactly what the model was shown, header included
             self.citations.append(s.cite)
             self.keys.append((s.indicator, s.number))
-            blocks.append(f"[{s.cite} | page {s.page} | {s.url}]\n{s.text}")
+            blocks.append(block)
         return "\n\n---\n\n".join(blocks) if blocks else "NO_RESULTS"
 
     def search_metadata(

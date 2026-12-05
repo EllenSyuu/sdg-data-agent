@@ -83,8 +83,9 @@
      0.953
     ]
    },
-   "wrong_due_to_retrieval": 2,
-   "wrong_due_to_generation": 0
+   "wrong_no_tool_call": 2,
+   "wrong_retrieval_miss": 0,
+   "wrong_generation": 0
   },
   "refusal_questions": {
    "correct_refusal": {
@@ -423,5 +424,6 @@
    "answer": "This is not covered in the official SDG 4 metadata.",
    "error": null
   }
- ]
+ ],
+ "scoring": "rescored with the current number rule"
 }

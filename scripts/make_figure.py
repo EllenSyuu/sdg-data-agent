@@ -101,8 +101,8 @@ def _complement(r: dict) -> dict:
 
 def agent_svg(runs: list[tuple[str, dict]], t) -> str:
     """Grouped bars: one group per metric, one bar per question set."""
-    W, H = 760, 400
-    left, right, top, bottom = 64, 24, 92, 60
+    W, H = 760, 420
+    left, right, top, bottom = 64, 24, 116, 60
     pw, ph = W - left - right, H - top - bottom
     y = lambda v: top + ph * (1 - v)  # noqa: E731
     font = "Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif"
@@ -113,12 +113,12 @@ def agent_svg(runs: list[tuple[str, dict]], t) -> str:
          f'<text x="{left}" y="30" font-size="17" font-weight="600" fill="{t["text"]}">'
          'End-to-end agent answers, scored by rules</text>',
          f'<text x="{left}" y="52" font-size="13" fill="{t["muted"]}">'
-         f'{runs[0][1]["run"]["model"]} via GitHub Models. Bars: share of questions; whiskers: Wilson 95% intervals.</text>']
+         f'{runs[0][1]["run"]["model"]}, run locally. Bars: share of questions; whiskers: Wilson 95% intervals.</text>']
     lx = left
     for (name, _), c in zip(runs, cols):
         e.append(f'<rect x="{lx}" y="66" width="12" height="12" rx="3" fill="{t[c]}"/>')
         e.append(f'<text x="{lx + 18}" y="76.5" font-size="13" fill="{t["text"]}">{name}</text>')
-        lx += 40 + 7.5 * len(name)
+        lx += 60 + 7.5 * len(name)
     for v in (0, 0.25, 0.5, 0.75, 1.0):
         e.append(f'<line x1="{left}" x2="{W - right}" y1="{y(v):.1f}" y2="{y(v):.1f}" stroke="{t["grid"]}"/>')
         e.append(f'<text x="{left - 10}" y="{y(v) + 4:.1f}" font-size="12" text-anchor="end" '

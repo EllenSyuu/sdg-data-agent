@@ -54,8 +54,9 @@ def citations(answer: str) -> list[tuple[str, str]]:
     return list(dict.fromkeys(pairs))
 
 
-def _numbers(text: str) -> list[str]:
-    text = re.sub(r"https?://\S+", " ", text)                          # links
+def numbers(text: str) -> list[str]:
+    text = re.sub(r"\[[^\]]*\]\([^)]*\)", " ", text)                  # markdown links
+    text = re.sub(r"https?://\S+|\S+\.pdf\b", " ", text)                # links and file names
     text = re.sub(rf"\b{_IND}\b", " ", text)                           # indicator codes
     text = re.sub(rf"\bsections?\s+{_SEC}\b", " ", text, flags=re.I)   # citations
     text = re.sub(r"\b\d\.[a-k]\b", " ", text)                         # bare section numbers
@@ -81,5 +82,5 @@ def check(answer: str, sources: list[str], retrieved: list[tuple[str, str]] | No
         indicators=sorted(set(indicator_codes(answer))),
         citations=cites,
         unsupported_citations=[c for c in cites if retrieved is not None and c not in seen],
-        ungrounded_numbers=[n for n in _numbers(answer) if n not in pool_numbers],
+        ungrounded_numbers=[n for n in numbers(answer) if n not in pool_numbers],
     )

@@ -1,121 +1,163 @@
 # SDG 4 Indicator Assistant
 
-An AI agent that answers questions about the twelve global **SDG 4 education indicators**
-(4.1.1 to 4.c.1). It uses only the official UN metadata, cites the section of every answer,
-and checks the answer before returning it. Built on
-[Microsoft Agent Framework](https://github.com/microsoft/agent-framework).
+A question-answering agent for the twelve global **SDG 4 education indicators** (4.1.1 to
+4.c.1), built with **[Microsoft Agent Framework](https://github.com/microsoft/agent-framework)**.
+It answers only from the official UN indicator metadata, cites the exact section, refuses
+what the metadata cannot answer, and checks every answer for unsupported numbers and
+citations before returning it. Every claim in this README about its quality comes with a
+reproducible evaluation.
 
-People who work with education statistics keep asking the same questions: *Who is the
-custodian of 4.2.1? Which age group goes into the completion rate? How is a parity index
-computed?* The answers are in twelve metadata PDFs. A general-purpose chatbot will answer
-fluently, and sometimes with a number it made up. This agent is built so that you can check
-every answer.
+> Personal project. It uses only public UN documents and is not a UNESCO or UN product.
+
+## The problem
+
+Analysts, ministry focal points and journalists keep asking the same methodological
+questions: *Who is the custodian of 4.2.1? Which age group goes into the completion rate?
+How is a parity index computed?* The answers are spread across twelve PDF metadata files.
+A general chatbot answers fluently, but it may invent a figure or cite a source it never
+read. In statistics, that makes it worse than no answer.
+
+So the design goal is **reliability, measured**, rather than fluency:
+
+| | Basic RAG chatbot | This project |
+|---|---|---|
+| Sources | chunks of text | sections of the UN metadata template, with page numbers |
+| Citations | "according to the documents" | `SDG metadata 4.1.2, section 4.c`, checked against what was actually retrieved |
+| Numbers | trusted | every figure must appear in a retrieved passage, or it is flagged |
+| Out-of-scope questions | answered anyway | refused (e.g. country values belong to the UIS data portal) |
+| Quality claim | demo screenshots | development and held-out question sets, rule-based scoring, Wilson 95% intervals |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Q([Question]) --> A["Agent<br/>Microsoft Agent Framework"]
+    A -- tool call --> T1["search_metadata"]
+    A -- tool call --> T2["read_section"]
+    T1 & T2 --> I[("Section index<br/>12 indicators · 375 sections")]
+    I -- passages + citations --> A
+    A --> G{"Guard<br/>citations · numbers · refusal"}
+    G --> R([Answer + check report])
+    P["12 UN SDG metadata PDFs<br/>unstats.un.org"] -- fetch, hash, split by template --> I
+```
+
+| Component | What it does | Where |
+|---|---|---|
+| Corpus | Splits each PDF on its template headings (`2.a Definition`, `4.c Method of computation`, …) so every passage carries indicator, section, title and page. Downloads are checked against recorded SHA-256 hashes. | `corpus.py` |
+| Search | BM25 that uses the template: drops query words that only restate the indicator's name, and boosts the section a question asks about ("custodian" → 0.g, "formula" → 4.c). Deterministic, no embeddings. | `search.py` |
+| Agent | `agent_framework.Agent` with two Python functions exposed via `tool()` and a bounded tool loop (`max_iterations=3`, `max_function_calls=4`). A fresh agent per question, so questions don't share any state. | `agent.py` |
+| Guard | Parses citations from the answer and verifies each against the sections retrieved. Flags any number that appears in no retrieved passage, and recognises explicit refusals. | `guard.py` |
+| Evaluation | Rule-based scoring with no model as judge. Errors are counted apart from answers, and results are saved after every question. | `evaluate.py` |
+
+The model is any OpenAI-compatible endpoint: a local [Ollama](https://ollama.com) server,
+Azure OpenAI / Azure AI Foundry, or OpenAI. Switching is a matter of environment variables.
+
+## Results
+
+Two question sets with expected answers written as phrases from the source text. A test
+checks that each one appears in the section it cites.
+
+- **Development set**: 30 questions (25 answerable, 5 that must be refused). Used while building the search.
+- **Held-out set**: 15 questions (12 answerable, 3 must be refused), written after the search was frozen and run once.
+
+### 1. Retrieval (deterministic, no model)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/retrieval-dark.svg">
-  <img alt="Share of questions whose answer passage is ranked first: plain BM25 6/25 and 6/12; template-aware search 20/25 and 12/12" src="docs/retrieval-light.svg" width="720">
+  <img alt="Retrieval hit@1 for plain BM25 vs template-aware search on the development and held-out sets" src="docs/retrieval-light.svg" width="720">
 </picture>
 
-| Search | Development set (n = 25) | Held-out set (n = 12) |
+| Answer passage ranked first (hit@1) | Development (n = 25) | Held-out (n = 12) |
 |---|---|---|
-| Plain BM25, hit@1 | 6/25 (24%, CI 12–43%) | 6/12 (50%, CI 25–75%) |
-| Template-aware, hit@1 | 20/25 (80%, CI 61–91%) | **12/12 (100%, CI 76–100%)** |
-| Template-aware, hit@4 | 24/25 (96%) | 12/12 (100%) |
+| Plain BM25 | 6/25 = 24% (12–43%) | 6/12 = 50% (25–75%) |
+| Template-aware search | 20/25 = 80% (61–91%) | 12/12 = 100% (76–100%) |
 
-Wilson 95% intervals. The held-out set was written after the search was tuned and was
-run once.
+### 2. End-to-end answers (generated by a model)
 
-## How it works
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/agent-dark.svg">
+  <img alt="End-to-end results: answer correct, citation supported, correct refusal and no unsupported number, development vs held-out" src="docs/agent-light.svg" width="760">
+</picture>
 
-```
-question ──► Agent (Microsoft Agent Framework) ──► answer ──► guard ──► answer + check report
-                 │  tool calls                                  ▲
-                 ▼                                              │ every passage the model saw
-           search_metadata / read_section ──► section index ────┘
-                                                  ▲
-           12 UN SDG metadata PDFs ──► split by template section (0.a … 7), with page numbers
-```
+Model: **Qwen2.5-7B** (`qwen2.5:7b`, 4-bit), served by Ollama on a standard GitHub Actions CPU
+runner. Both sets ran once on the same frozen commit (`877261a`, 5 December 2026), with no
+errors and no skipped questions. The dev run took 40 minutes and the held-out run 11.
 
-1. **A corpus you can cite.** Every UN metadata file follows the same harmonized template,
-   for example `2.a Definition and concepts` and `4.c Method of computation`. The parser
-   splits each PDF on those headings: 32 sections per indicator, with the page number of each.
-   Headings that wrap onto a second line, contain brackets ("organisation(s)") or start a new
-   page are covered by tests.
-2. **Search that knows the template.** Plain BM25 keeps returning an indicator's title
-   section, because users name the indicator in their question ("completion rate"). Once
-   the indicator is known, the search drops the words that only repeat its name, and gives a
-   bonus to the section a question asks about ("custodian" → 0.g, "formula" → 4.c). The
-   chart above shows the effect.
-3. **An agent with two tools.** `search_metadata` and `read_section` are plain Python
-   functions that Agent Framework exposes to the model. The model never sees the PDFs
-   directly, only what these tools return, and each tool call is recorded.
-4. **A guard on every answer.** Before an answer is returned, it is checked for a
-   citation, an explicit refusal where one is needed, and *ungrounded numbers*: any figure
-   in the answer that does not appear in a passage the model actually retrieved. "Kenya's
-   completion rate was 83.4%" is flagged, because no metadata passage contains 83.4.
+| Metric | Development | Held-out |
+|---|---|---|
+| **Answer correct** (answerable questions) | **18/25 = 72%** (52–86%) | **10/12 = 83%** (55–95%) |
+| All expected facts present | 20/25 = 80% (61–91%) | 10/12 = 83% (55–95%) |
+| Expected indicator cited | 21/25 = 84% (65–94%) | 10/12 = 83% (55–95%) |
+| Citations supported by retrieved sections | 18/19 = 95% (75–99%) | 9/9 = 100% (70–100%) |
+| **Correct refusals** (questions that must be refused) | 5/5 (57–100%) | 3/3 (44–100%) |
+| Wrongly refused answerable questions | 5/25 = 20% (9–39%) | 2/12 = 17% (5–45%) |
+| **Answers with an unsupported number** (all questions) | 2/30 = 7% (2–21%) | 0/15 = 0% (0–20%) |
+| Overall correct (all questions) | 23/30 = 77% (59–88%) | 13/15 = 87% (62–96%) |
 
-The agent refuses country or regional data values by design. That is the job of the UIS
-data portal, and a metadata assistant that answers them would be inventing numbers.
+**What went wrong, and why.** Of the 9 wrong answers across both sets:
 
-## Quick start
+| Cause | Dev | Held-out |
+|---|---|---|
+| Model replied "not covered" **without calling a tool** | 3 | 2 |
+| Searched, but no retrieved passage held the answer | 2 | 0 |
+| Facts retrieved, but answer added a number not in the sources (a page number; "× 100" in a formula) | 2 | 0 |
+
+Retrieval ranks the right passage first for 12/12 held-out questions, yet only 10/12
+end-to-end answers are correct. Both held-out failures are the model declining to search.
+**The bottleneck is the model's tool use, not search or grounding.** The obvious next
+step is to require a tool call on the first turn. It is not done here, because changing
+the agent after seeing held-out results would invalidate them.
+
+Retrieval accuracy (section 1) and answer accuracy (this section) measure different
+things. Search can be perfect while the agent still answers wrongly.
+
+## How the scoring works
+
+| Metric | Counted as correct when | Denominator |
+|---|---|---|
+| Answer correct | every expected fact is present, the expected indicator is cited, and there is no unsupported number | answerable questions |
+| Citation supported | every section cited in the answer was actually retrieved by the agent | answers that cite something |
+| Correct refusal | the agent declines, with no invented figure | questions that must be refused |
+| No unsupported number | every number in the answer appears in a retrieved passage | all questions |
+| Retrieval vs generation miss | for each wrong answer: did the agent's own retrieval contain the facts? | wrong answers |
+
+Rule-based scoring is strict: a correct answer phrased in an unexpected way counts as wrong.
+That keeps the numbers reproducible and conservative. The question sets are small, which
+is why every rate is shown as k/n with a Wilson 95% interval.
+
+## Run it
 
 ```bash
 pip install -e ".[dev]"
-sdg-agent fetch      # download the 12 PDFs from unstats.un.org, compare with the recorded hashes
-sdg-agent build      # split them into citable sections
-pytest -q            # offline: parser, search, guard, scorer, and agent runs with a scripted model
+sdg-agent fetch && sdg-agent build      # public PDFs from unstats.un.org, hash-checked
+pytest -q                               # 24 offline tests, including agent runs with a scripted model
+sdg-agent search "who is the custodian of 4.4.1"
+sdg-agent eval --questions eval/holdout.json          # retrieval evaluation, no model
 
-sdg-agent search "who is the custodian of 4.4.1"     # no model needed
-sdg-agent eval --questions eval/holdout.json         # retrieval evaluation, no model needed
-```
-
-To run the agent itself, set one model provider and ask:
-
-```bash
-export GITHUB_TOKEN=...            # GitHub Models (free tier), default model openai/gpt-4.1-mini
-# or: OPENAI_API_KEY=...   or: AZURE_OPENAI_ENDPOINT=... AZURE_OPENAI_DEPLOYMENT=...
+# With a model (free, local): install Ollama, then
+ollama pull qwen2.5:7b
+export SDG_AGENT_BASE_URL=http://localhost:11434/v1 SDG_AGENT_MODEL=qwen2.5:7b
+sdg-agent ping
 sdg-agent ask "How is the completion rate in 4.1.2 computed?"
-sdg-agent eval --agent --out results/agent.json
+sdg-agent eval --agent --questions eval/holdout.json --out eval/results/agent-holdout.json
 ```
 
-## Evaluation
-
-`eval/questions.json` has 30 questions: custodians, definitions, methods, details, and 5
-questions the metadata cannot answer, such as a country value or a budget, where the right
-behaviour is to refuse. `eval/holdout.json` has 15 more. The expected answers are phrases
-taken from the source text, and a test checks that every one of them appears in the
-section it cites.
-
-Scoring is rule-based and reproducible, with no model acting as judge:
-
-| Metric | Definition |
-|---|---|
-| hit@k | the passage containing every expected fact is among the top k results |
-| accuracy | all expected facts present, the right indicator cited, and no ungrounded numbers. On refusal questions: refused, with no numbers |
-| fact recall | share of expected facts present in the answer |
-| fabricated-number rate | share of answers containing a number found in none of the retrieved passages |
-
-## Design choices
-
-- **BM25 rather than embeddings.** The corpus is small (~380 sections) and highly
-  structured. Lexical search is exact, deterministic and free to run, so retrieval can be
-  tested in CI and regressions show up immediately.
-- **Checks outside the model.** The guard works on plain text, so it applies to any model
-  or framework, and its verdict does not depend on the model following its instructions.
-- **Source documents are fetched, not committed.** `corpus/sources.json` records the URL
-  and SHA-256 of each PDF. CI fetches them weekly, so an update by UN Statistics shows up
-  as a changed hash.
+GitHub Actions: **CI** runs the tests and the retrieval evaluation on every code change,
+with the corpus cached. **Agent evaluation** is started by hand (`workflow_dispatch`). It
+serves the model on the runner with Ollama, so it needs no API key and costs nothing, and
+it commits the results to `eval/results/`.
 
 ## Limitations
 
-- The question sets are small and written by one person, so the intervals are wide. The
-  held-out result is encouraging, not conclusive.
-- 4.b.1 (OECD) leaves several template sections empty in its source file, so the agent
-  correctly has less to say about it.
-- Formulas extracted from PDFs lose some typography (subscripts become plain text).
+- **Small samples.** 25 + 12 answerable questions, so the intervals are wide. The held-out results are encouraging, not conclusive.
+- **One model, run once.** Qwen2.5-7B on CPU. No sampling variance was estimated. Larger hosted models (Azure OpenAI, OpenAI) plug in through environment variables but were not evaluated, since this project uses no paid services.
+- **Rule-based scoring is strict.** A correct answer in unexpected wording counts as wrong, and a "× 100" implied by the word "percentage" counts as an unsupported number. The rates are conservative.
+- **One scoring correction, applied to both sets alike.** After the runs, digits inside cited file names (`Metadata-04-04-01.pdf`) were found to be counted as numeric claims. The rule was fixed and saved answers were rescored with `sdg-agent rescore`. Rescoring can only clear such cases; it never adds a pass by other means. This changed dev from 16/25 to 18/25 correct answers and left held-out unchanged.
+- **Models tried and dropped.** Microsoft's Phi-4-mini, served through Ollama, wrote tool calls as plain text instead of structured calls, so the agent's tools were never invoked. GitHub Models, the original plan for hosted free inference, was retired by GitHub on 30 July 2026.
+- **Not a deployed Microsoft 365 / Copilot Studio agent.** This is a code-first agent on Microsoft Agent Framework. It has not been published to Copilot Studio or Microsoft 365 Copilot.
+- **Source quirks.** 4.b.1 (OECD) leaves several template sections empty, and PDF extraction loses formula typography (subscripts).
 
 ## Sources and licence
 
-The metadata documents are published by the
-[UN Statistics Division SDG indicator metadata repository](https://unstats.un.org/sdgs/metadata/)
-and remain theirs. They are not redistributed here. Code is released under Apache-2.0.
+Metadata documents: [UN Statistics Division, SDG indicator metadata repository](https://unstats.un.org/sdgs/metadata/).
+They are fetched at build time, not redistributed. Code: Apache-2.0.
