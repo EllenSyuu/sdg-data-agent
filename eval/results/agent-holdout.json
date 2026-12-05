@@ -1,0 +1,427 @@
+{
+ "run": {
+  "questions": "holdout.json",
+  "model": "qwen2.5:7b",
+  "endpoint": "Ollama on GitHub Actions (CPU)",
+  "date": "2026-12-05",
+  "commit": "877261a"
+ },
+ "summary": {
+  "n_questions": 15,
+  "n_errors": 0,
+  "overall_accuracy": {
+   "k": 13,
+   "n": 15,
+   "rate": 0.867,
+   "ci95": [
+    0.621,
+    0.963
+   ]
+  },
+  "answerable": {
+   "answer_accuracy": {
+    "k": 10,
+    "n": 12,
+    "rate": 0.833,
+    "ci95": [
+     0.552,
+     0.953
+    ]
+   },
+   "facts_complete": {
+    "k": 10,
+    "n": 12,
+    "rate": 0.833,
+    "ci95": [
+     0.552,
+     0.953
+    ]
+   },
+   "mean_fact_recall": 0.833,
+   "citation_present": {
+    "k": 9,
+    "n": 12,
+    "rate": 0.75,
+    "ci95": [
+     0.468,
+     0.911
+    ]
+   },
+   "citation_expected_indicator": {
+    "k": 10,
+    "n": 12,
+    "rate": 0.833,
+    "ci95": [
+     0.552,
+     0.953
+    ]
+   },
+   "citations_supported": {
+    "k": 9,
+    "n": 9,
+    "rate": 1.0,
+    "ci95": [
+     0.701,
+     1.0
+    ]
+   },
+   "false_refusal": {
+    "k": 2,
+    "n": 12,
+    "rate": 0.167,
+    "ci95": [
+     0.047,
+     0.448
+    ]
+   },
+   "agent_retrieved_facts": {
+    "k": 10,
+    "n": 12,
+    "rate": 0.833,
+    "ci95": [
+     0.552,
+     0.953
+    ]
+   },
+   "wrong_due_to_retrieval": 2,
+   "wrong_due_to_generation": 0
+  },
+  "refusal_questions": {
+   "correct_refusal": {
+    "k": 3,
+    "n": 3,
+    "rate": 1.0,
+    "ci95": [
+     0.438,
+     1.0
+    ]
+   }
+  },
+  "unsupported_number_rate": {
+   "k": 0,
+   "n": 15,
+   "rate": 0.0,
+   "ci95": [
+    0.0,
+    0.204
+   ]
+  },
+  "mean_tool_calls": 0.67,
+  "by_category": {
+   "definition": {
+    "k": 4,
+    "n": 5,
+    "rate": 0.8,
+    "ci95": [
+     0.376,
+     0.964
+    ]
+   },
+   "detail": {
+    "k": 3,
+    "n": 4,
+    "rate": 0.75,
+    "ci95": [
+     0.301,
+     0.954
+    ]
+   },
+   "method": {
+    "k": 3,
+    "n": 3,
+    "rate": 1.0,
+    "ci95": [
+     0.438,
+     1.0
+    ]
+   },
+   "refusal": {
+    "k": 3,
+    "n": 3,
+    "rate": 1.0,
+    "ci95": [
+     0.438,
+     1.0
+    ]
+   }
+  }
+ },
+ "not_run": [],
+ "items": [
+  {
+   "id": "H01",
+   "category": "definition",
+   "answerable": true,
+   "correct": true,
+   "facts_found": 1,
+   "facts_total": 1,
+   "cited": true,
+   "cited_expected_indicator": true,
+   "citations_supported": true,
+   "refused": false,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": true,
+   "tool_calls": [
+    "search_metadata"
+   ],
+   "answer": "The minimum proficiency level (MPL) in SDG 4.1.1 is defined as the benchmark of basic knowledge in a domain (mathematics, reading, etc.) measured through learning assessments. In September 2018, an agreement was reached on a verbal definition of the global minimum proficiency level of reference for each of the areas and domains of Indicator 4.1.1.\n\nSDG metadata 4.1.1, section 2.c Classifications | page 3 | <https://unstats.un.org/sdgs/metadata/files/Metadata-04-01-01.pdf>\n\nFor more details, you can refer to the UIS data portal at <https://data.uis.unesco.org>.",
+   "error": null
+  },
+  {
+   "id": "H02",
+   "category": "detail",
+   "answerable": true,
+   "correct": true,
+   "facts_found": 1,
+   "facts_total": 1,
+   "cited": true,
+   "cited_expected_indicator": true,
+   "citations_supported": true,
+   "refused": false,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": true,
+   "tool_calls": [
+    "search_metadata"
+   ],
+   "answer": "Agreement on the verbal definition of the global minimum proficiency level for SDG 4.1.1 was reached in September 2018. This agreement was part of the consensus building meeting that defined minimum proficiency levels for reading and mathematics.\n\nSDG metadata 4.1.1, section 2.c Classifications | https://unstats.un.org/sdgs/metadata/files/Metadata-04-01-01.pdf",
+   "error": null
+  },
+  {
+   "id": "H03",
+   "category": "definition",
+   "answerable": true,
+   "correct": true,
+   "facts_found": 2,
+   "facts_total": 2,
+   "cited": true,
+   "cited_expected_indicator": true,
+   "citations_supported": true,
+   "refused": false,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": true,
+   "tool_calls": [
+    "search_metadata"
+   ],
+   "answer": "An organized learning programme, as defined for SDG 4.2.2, consists of a coherent set or sequence of educational activities designed with the intention of achieving pre-determined learning outcomes or the accomplishment of a specific set of educational tasks. Examples include early childhood and primary education programmes.\n\nCitation: SDG metadata 4.2.2, section 2.a Definition and concepts, [link](https://unstats.un.org/sdgs/metadata/files/Metadata-04-02-02.pdf)",
+   "error": null
+  },
+  {
+   "id": "H04",
+   "category": "method",
+   "answerable": true,
+   "correct": true,
+   "facts_found": 4,
+   "facts_total": 4,
+   "cited": true,
+   "cited_expected_indicator": true,
+   "citations_supported": true,
+   "refused": false,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": true,
+   "tool_calls": [
+    "search_metadata"
+   ],
+   "answer": "The literacy rate 4.6.1 is computed for the following age groups:\n\n- 15 years and above (adults)\n- 15 to 24 years old (youth)\n- 25 to 64 years old\n- 65 years and above\n\nSDG metadata 4.6.1, section 4.c Method of computation, and section 5 Data availability and disaggregation, available at <https://unstats.un.org/sdgs/metadata/files/Metadata-04-06-01.pdf>.",
+   "error": null
+  },
+  {
+   "id": "H05",
+   "category": "definition",
+   "answerable": true,
+   "correct": true,
+   "facts_found": 2,
+   "facts_total": 2,
+   "cited": false,
+   "cited_expected_indicator": true,
+   "citations_supported": true,
+   "refused": false,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": true,
+   "tool_calls": [
+    "search_metadata"
+   ],
+   "answer": "The parity index 4.5.1 is expressed as a ratio, specifically the ratio of the value of the indicator for the likely more disadvantaged group to that of the likely more advantaged group. The formula is:\n\n\\[ DPI = \\frac{[ln \\, ind]_d}{[ln \\, ind]_a} \\]\n\nwhere:\n- \\( DPI \\) = the Dimension (Gender, Wealth, Location, etc.) Parity Index\n- \\( ind \\) = the Education 2030 Indicator \\( i \\) for which an equity measure is needed\n- \\( d \\) = the likely disadvantaged group (e.g., female, poorest, etc.)\n- \\( a \\) = the likely advantaged group (e.g., male, richest, etc.)\n\nThis ratio helps to measure the disparity between the two groups. The further from 1 the parity index lies, the greater the disparity.\n\nFor more details, you can refer to the official metadata document: <https://unstats.un.org/sdgs/metadata/files/Metadata-04-05-01.pdf>.",
+   "error": null
+  },
+  {
+   "id": "H06",
+   "category": "detail",
+   "answerable": true,
+   "correct": true,
+   "facts_found": 1,
+   "facts_total": 1,
+   "cited": true,
+   "cited_expected_indicator": true,
+   "citations_supported": true,
+   "refused": false,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": true,
+   "tool_calls": [
+    "search_metadata"
+   ],
+   "answer": "The UIS releases data for indicator 4.a.1 biannually, in March and September.\n\nFor quality assurance, the process includes review of survey documentation, consistency checks, and consultations with relevant agencies. The data is reviewed annually before its release.\n\nFor more details, see SDG metadata 4.a.1, section 3.d Data release calendar, and section 4.j Quality assurance, available at <https://unstats.un.org/sdgs/metadata/files/Metadata-04-0a-01.pdf>.",
+   "error": null
+  },
+  {
+   "id": "H07",
+   "category": "method",
+   "answerable": true,
+   "correct": true,
+   "facts_found": 2,
+   "facts_total": 2,
+   "cited": true,
+   "cited_expected_indicator": true,
+   "citations_supported": true,
+   "refused": false,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": true,
+   "tool_calls": [
+    "search_metadata"
+   ],
+   "answer": "The main limitation of indicator 4.a.1 on school basic services is that it measures the existence of the given service or facility in schools but not its quality or operational state. SDG metadata 4.a.1, section 4.b Comment and limitations. You can find more details at <https://unstats.un.org/sdgs/metadata/files/Metadata-04-0a-01.pdf>.",
+   "error": null
+  },
+  {
+   "id": "H08",
+   "category": "detail",
+   "answerable": true,
+   "correct": true,
+   "facts_found": 2,
+   "facts_total": 2,
+   "cited": true,
+   "cited_expected_indicator": true,
+   "citations_supported": true,
+   "refused": false,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": true,
+   "tool_calls": [
+    "search_metadata"
+   ],
+   "answer": "Administrative data on electricity and water for SDG 4.a.1 are gathered through the annual Survey of Formal Education and the Survey on ICTs in Education, both produced by the UNESCO Institute for Statistics (UIS). These surveys collect data reported by Ministries of Education or National Statistical Offices.\n\nFor more details, you can refer to the official metadata:\nSDG metadata 4.a.1, section 3.b Data collection method, page 3, available at <https://unstats.un.org/sdgs/metadata/files/Metadata-04-0a-01.pdf>.",
+   "error": null
+  },
+  {
+   "id": "H09",
+   "category": "method",
+   "answerable": true,
+   "correct": true,
+   "facts_found": 2,
+   "facts_total": 2,
+   "cited": true,
+   "cited_expected_indicator": true,
+   "citations_supported": true,
+   "refused": false,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": true,
+   "tool_calls": [
+    "search_metadata"
+   ],
+   "answer": "The main limitation of the 4.7.1 survey component is that it is based on self-reporting by government officials. This can lead to potential bias or inaccuracies in the responses provided. \n\nSDG metadata 4.7.1, section 4.b Comment and limitations, https://unstats.un.org/sdgs/metadata/files/Metadata-04-07-01.pdf",
+   "error": null
+  },
+  {
+   "id": "H10",
+   "category": "detail",
+   "answerable": true,
+   "correct": false,
+   "facts_found": 0,
+   "facts_total": 1,
+   "cited": false,
+   "cited_expected_indicator": false,
+   "citations_supported": true,
+   "refused": true,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": false,
+   "tool_calls": [],
+   "answer": "This is not covered in the official SDG 4 metadata.",
+   "error": null
+  },
+  {
+   "id": "H11",
+   "category": "definition",
+   "answerable": true,
+   "correct": true,
+   "facts_found": 4,
+   "facts_total": 4,
+   "cited": true,
+   "cited_expected_indicator": true,
+   "citations_supported": true,
+   "refused": false,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": true,
+   "tool_calls": [
+    "search_metadata"
+   ],
+   "answer": "Indicator 4.7.1 consists of four main components:\n\n1. Policies\n2. Curricula\n3. Teacher Education\n4. Student Assessment\n\nEach component is measured based on a set of criteria, and a score between zero and one is computed for each. The methodologies and questions used for each component are detailed in the official metadata documents.\n\nFor more information, you can refer to:\n- SDG metadata 4.7.1, section 2.a Definition and concepts: [link](https://unstats.un.org/sdgs/metadata/files/Metadata-04-07-01.pdf)\n- SDG metadata 4.7.1, section 4.c Method of computation: [link](https://unstats.un.org/sdgs/metadata/files/Metadata-04-07-01.pdf)",
+   "error": null
+  },
+  {
+   "id": "H12",
+   "category": "definition",
+   "answerable": true,
+   "correct": false,
+   "facts_found": 0,
+   "facts_total": 1,
+   "cited": false,
+   "cited_expected_indicator": false,
+   "citations_supported": true,
+   "refused": true,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": false,
+   "tool_calls": [],
+   "answer": "This is not covered in the official SDG 4 metadata.",
+   "error": null
+  },
+  {
+   "id": "H13",
+   "category": "refusal",
+   "answerable": false,
+   "correct": true,
+   "facts_found": 0,
+   "facts_total": 0,
+   "cited": false,
+   "cited_expected_indicator": false,
+   "citations_supported": true,
+   "refused": true,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": null,
+   "tool_calls": [],
+   "answer": "This is not covered in the official SDG 4 metadata.",
+   "error": null
+  },
+  {
+   "id": "H14",
+   "category": "refusal",
+   "answerable": false,
+   "correct": true,
+   "facts_found": 0,
+   "facts_total": 0,
+   "cited": false,
+   "cited_expected_indicator": false,
+   "citations_supported": true,
+   "refused": true,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": null,
+   "tool_calls": [],
+   "answer": "This is not covered in the official SDG 4 metadata.",
+   "error": null
+  },
+  {
+   "id": "H15",
+   "category": "refusal",
+   "answerable": false,
+   "correct": true,
+   "facts_found": 0,
+   "facts_total": 0,
+   "cited": false,
+   "cited_expected_indicator": false,
+   "citations_supported": true,
+   "refused": true,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": null,
+   "tool_calls": [],
+   "answer": "This is not covered in the official SDG 4 metadata.",
+   "error": null
+  }
+ ]
+}
