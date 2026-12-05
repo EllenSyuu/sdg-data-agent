@@ -14,6 +14,9 @@ on:
       model:
         description: "GitHub Models model id"
         default: openai/gpt-4.1-mini
+      limit:
+        description: "Only the first N questions (0 = all); use 2 for a smoke test"
+        default: "0"
 
 permissions:
   contents: write   # commit the results file
@@ -26,7 +29,7 @@ concurrency:
 jobs:
   evaluate:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -47,10 +50,14 @@ jobs:
           SDG_AGENT_MODEL: ${{ inputs.model }}
         run: |
           if [ "${{ inputs.split }}" = "dev" ]; then Q=eval/questions.json; else Q=eval/holdout.json; fi
+          OUT="eval/results/agent-${{ inputs.split }}.json"
+          [ "${{ inputs.limit }}" != "0" ] && OUT="eval/results/smoke-${{ inputs.split }}.json"
+          echo "OUT=$OUT" >> "$GITHUB_ENV"
           # ~15 requests/minute on the free tier, up to 3 requests per question
-          sdg-agent eval --agent --questions "$Q" --pace 8 --out "eval/results/agent-${{ inputs.split }}.json"
-          python -c "import json;print(json.dumps(json.load(open('eval/results/agent-${{ inputs.split }}.json'))['summary'],indent=1))" >> "$GITHUB_STEP_SUMMARY"
-      - name: Commit results
+          sdg-agent eval --agent --questions "$Q" --pace 8 --limit "${{ inputs.limit }}" --out "$OUT"
+          python -c "import json;print(json.dumps(json.load(open('$OUT')).get('summary'),indent=1))" >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit results (also partial ones)
+        if: always()
         run: |
           git config user.name "Ziyi Zhou"
           git config user.email "204588615+EllenSyuu@users.noreply.github.com"

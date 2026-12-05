@@ -8,6 +8,7 @@ import hashlib
 import json
 import sys
 import urllib.request
+from dataclasses import asdict
 from pathlib import Path
 
 from . import corpus
@@ -72,14 +73,25 @@ def cmd_eval(args) -> int:
 
         from .agent import IndicatorAssistant
 
-        result = asyncio.run(evaluate_agent(IndicatorAssistant(), questions, pace=args.pace))
-        result = {"run": {
+        questions = questions[: args.limit] if args.limit else questions
+        meta = {
             "questions": Path(args.questions).name,
             "model": os.getenv("SDG_AGENT_MODEL", "openai/gpt-4.1-mini"),
             "provider": "GitHub Models" if os.getenv("GITHUB_TOKEN") else "other",
             "date": datetime.date.today().isoformat(),
             "commit": os.getenv("GITHUB_SHA", "local")[:7],
-        }, **result}
+        }
+
+        def progress(g, graded):
+            mark = "ERROR " + g.error if g.error else ("ok" if g.correct else "wrong")
+            print(f"[{len(graded)}/{len(questions)}] {g.id} {mark}", flush=True)
+            if args.out:  # keep partial results if the job is stopped
+                Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+                Path(args.out).write_text(json.dumps(
+                    {"run": meta, "partial": True, "items": [asdict(x) for x in graded]}, indent=1))
+
+        result = asyncio.run(evaluate_agent(IndicatorAssistant(), questions, pace=args.pace, on_item=progress))
+        result = {"run": meta, **result}
     else:
         index = Index(corpus.load(SECTIONS))
         result = {
@@ -110,6 +122,7 @@ def main(argv: list[str] | None = None) -> int:
     e.add_argument("--questions", default=str(ROOT / "eval" / "questions.json"))
     e.add_argument("--agent", action="store_true")
     e.add_argument("--pace", type=float, default=0.0, help="seconds to wait between questions")
+    e.add_argument("--limit", type=int, default=0, help="only the first N questions (smoke test)")
     e.add_argument("--out")
     args = p.parse_args(argv)
     return {"fetch": cmd_fetch, "build": cmd_build, "search": cmd_search,

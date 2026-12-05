@@ -86,12 +86,82 @@ def svg(data, t) -> str:
     return "\n".join(e)
 
 
+AGENT_METRICS = [  # (label, getter) -> a Wilson-rated proportion where higher is better
+    ("Answer correct", lambda s: s["answerable"]["answer_accuracy"]),
+    ("Citation supported", lambda s: s["answerable"]["citations_supported"]),
+    ("Correct refusal", lambda s: s["refusal_questions"]["correct_refusal"]),
+    ("No unsupported number", lambda s: _complement(s["unsupported_number_rate"])),
+]
+
+
+def _complement(r: dict) -> dict:
+    lo, hi = r["ci95"]
+    return {"k": r["n"] - r["k"], "n": r["n"], "rate": round(1 - r["rate"], 3), "ci95": [round(1 - hi, 3), round(1 - lo, 3)]}
+
+
+def agent_svg(runs: list[tuple[str, dict]], t) -> str:
+    """Grouped bars: one group per metric, one bar per question set."""
+    W, H = 760, 400
+    left, right, top, bottom = 64, 24, 92, 60
+    pw, ph = W - left - right, H - top - bottom
+    y = lambda v: top + ph * (1 - v)  # noqa: E731
+    font = "Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif"
+    cols = ["s1", "s2"]
+    e = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
+         f'font-family="{font}" role="img" aria-label="End-to-end agent results by question set">',
+         f'<rect width="{W}" height="{H}" fill="{t["bg"]}"/>',
+         f'<text x="{left}" y="30" font-size="17" font-weight="600" fill="{t["text"]}">'
+         'End-to-end agent answers, scored by rules</text>',
+         f'<text x="{left}" y="52" font-size="13" fill="{t["muted"]}">'
+         f'{runs[0][1]["run"]["model"]} via GitHub Models. Bars: share of questions; whiskers: Wilson 95% intervals.</text>']
+    lx = left
+    for (name, _), c in zip(runs, cols):
+        e.append(f'<rect x="{lx}" y="66" width="12" height="12" rx="3" fill="{t[c]}"/>')
+        e.append(f'<text x="{lx + 18}" y="76.5" font-size="13" fill="{t["text"]}">{name}</text>')
+        lx += 40 + 7.5 * len(name)
+    for v in (0, 0.25, 0.5, 0.75, 1.0):
+        e.append(f'<line x1="{left}" x2="{W - right}" y1="{y(v):.1f}" y2="{y(v):.1f}" stroke="{t["grid"]}"/>')
+        e.append(f'<text x="{left - 10}" y="{y(v) + 4:.1f}" font-size="12" text-anchor="end" '
+                 f'fill="{t["muted"]}">{int(v * 100)}%</text>')
+    gw = pw / len(AGENT_METRICS)
+    bw = min(56, (gw - 30) / len(runs))
+    for gi, (label, get) in enumerate(AGENT_METRICS):
+        cx = left + gw * (gi + 0.5)
+        for si, ((_, res), c) in enumerate(zip(runs, cols)):
+            r = get(res["summary"])
+            if not r["n"]:
+                continue
+            x = cx + (si - len(runs) / 2) * (bw + 2) + 1
+            ty = y(r["rate"]); h = top + ph - ty; rr = min(4, h)
+            e.append(f'<path d="M{x},{top + ph} V{ty + rr:.1f} Q{x},{ty:.1f} {x + rr},{ty:.1f} H{x + bw - rr} '
+                     f'Q{x + bw},{ty:.1f} {x + bw},{ty + rr:.1f} V{top + ph} Z" fill="{t[c]}"/>')
+            lo, hi = r["ci95"]; mx = x + bw / 2
+            e.append(f'<line x1="{mx}" x2="{mx}" y1="{y(lo):.1f}" y2="{y(hi):.1f}" stroke="{t["text"]}" stroke-width="1.5"/>')
+            for v in (lo, hi):
+                e.append(f'<line x1="{mx - 5}" x2="{mx + 5}" y1="{y(v):.1f}" y2="{y(v):.1f}" stroke="{t["text"]}" stroke-width="1.5"/>')
+            e.append(f'<text x="{mx}" y="{min(y(hi), ty) - 7:.1f}" font-size="12" font-weight="600" '
+                     f'text-anchor="middle" fill="{t["text"]}">{r["k"]}/{r["n"]}</text>')
+        e.append(f'<text x="{cx}" y="{top + ph + 24}" font-size="13" text-anchor="middle" fill="{t["text"]}">{label}</text>')
+    e.append(f'<line x1="{left}" x2="{W - right}" y1="{top + ph}" y2="{top + ph}" stroke="{t["muted"]}"/>')
+    e.append("</svg>")
+    return "\n".join(e)
+
+
 def main():
     data = results()
     out = ROOT / "docs"
     out.mkdir(exist_ok=True)
     for name, theme in THEMES.items():
         (out / f"retrieval-{name}.svg").write_text(svg(data, theme))
+    runs = []
+    for split, label in [("dev", "Development set"), ("holdout", "Held-out set")]:
+        f = ROOT / "eval" / "results" / f"agent-{split}.json"
+        if f.exists():
+            runs.append((f"{label} (n = {json.loads(f.read_text())['summary']['n_questions']})",
+                         json.loads(f.read_text())))
+    if runs:
+        for name, theme in THEMES.items():
+            (out / f"agent-{name}.svg").write_text(agent_svg(runs, theme))
     for label, res in data:
         print(label, {k: (v["k"], v["n"], v["ci95"]) for k, v in res.items()})
 

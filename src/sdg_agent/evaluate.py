@@ -157,21 +157,43 @@ def summarise(graded: list[Graded]) -> dict:
     }
 
 
-async def evaluate_agent(assistant, questions: list[dict], pace: float = 0.0, retries: int = 3) -> dict:
+def _retryable(exc: Exception) -> bool:
+    status = getattr(exc, "status_code", None) or getattr(getattr(exc, "response", None), "status_code", None)
+    text = f"{type(exc).__name__} {exc}".lower()
+    return status in (429, 500, 502, 503, 504) or any(w in text for w in ("rate", "timeout", "timed out", "connection"))
+
+
+async def evaluate_agent(assistant, questions: list[dict], pace: float = 0.0, retries: int = 2,
+                         timeout: float = 120.0, on_item=None, max_consecutive_errors: int = 3) -> dict:
     """Questions run one at a time (independent agents) with an optional pause,
-    to stay inside free-tier rate limits. A question that still fails after
-    retries is recorded as an error, counted separately, never as an answer."""
-    graded = []
+    to stay inside free-tier rate limits. A question that still fails is recorded
+    as an error and counted apart from answers. After ``max_consecutive_errors``
+    failures in a row the run stops; unrun questions are listed, not scored."""
+    graded, streak = [], 0
     for q in questions:
+        error = None
         for attempt in range(retries + 1):
             try:
-                graded.append(grade(q, await assistant.ask(q["question"])))
+                g = grade(q, await asyncio.wait_for(assistant.ask(q["question"]), timeout))
+                error = None
                 break
-            except Exception as exc:  # rate limits, timeouts: back off and retry
-                if attempt == retries:
-                    graded.append(failed(q, f"{type(exc).__name__}: {str(exc)[:200]}"))
-                else:
-                    await asyncio.sleep(20 * (attempt + 1))
+            except Exception as exc:
+                error = f"{type(exc).__name__}: {str(exc)[:300]}"
+                if attempt == retries or not _retryable(exc):
+                    break
+                await asyncio.sleep(15 * (attempt + 1))
+        if error:
+            g = failed(q, error)
+            streak += 1
+        else:
+            streak = 0
+        graded.append(g)
+        if on_item:
+            on_item(g, graded)
+        if streak >= max_consecutive_errors:
+            break
         if pace:
             await asyncio.sleep(pace)
-    return {"summary": summarise(graded), "items": [asdict(g) for g in graded]}
+    done_ids = {g.id for g in graded}
+    return {"summary": summarise(graded), "not_run": [q["id"] for q in questions if q["id"] not in done_ids],
+            "items": [asdict(g) for g in graded]}
