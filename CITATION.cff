@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "sdg-data-agent: a citation-grounded agent for SDG 4 indicator metadata"
+authors:
+  - family-names: Zhou
+    given-names: Ziyi
+version: 0.1.0
+date-released: 2026-12-05
+license: Apache-2.0

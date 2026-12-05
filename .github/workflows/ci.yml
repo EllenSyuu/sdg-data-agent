@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1"   # weekly: notice when UN updates a metadata file
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - name: Fetch the official metadata and build the corpus
+        run: |
+          sdg-agent fetch
+          sdg-agent build
+      - run: pytest -q
+      - name: Retrieval evaluation (no model)
+        run: sdg-agent eval --questions eval/holdout.json --out holdout.json && cat holdout.json | head -40

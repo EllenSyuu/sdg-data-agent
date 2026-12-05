@@ -1,0 +1,66 @@
+{
+ "publisher": "United Nations Statistics Division, SDG indicator metadata repository",
+ "retrieved": "2026-12-05",
+ "files": [
+  {
+   "indicator": "4.1.1",
+   "url": "https://unstats.un.org/sdgs/metadata/files/Metadata-04-01-01.pdf",
+   "sha256": "15f3625423ad849c069a5e29ae7032460e9e4ba41a75cced7eb358a2e41da936"
+  },
+  {
+   "indicator": "4.1.2",
+   "url": "https://unstats.un.org/sdgs/metadata/files/Metadata-04-01-02.pdf",
+   "sha256": "d0edd411591868df5b5798ba94b05e80292f0ae41fcae0f84f1870dbff09eff6"
+  },
+  {
+   "indicator": "4.2.1",
+   "url": "https://unstats.un.org/sdgs/metadata/files/Metadata-04-02-01.pdf",
+   "sha256": "6626e379c2c11259c16fdfa7255f49f6ece177b3e9d97353deffaa99ba3cb4e5"
+  },
+  {
+   "indicator": "4.2.2",
+   "url": "https://unstats.un.org/sdgs/metadata/files/Metadata-04-02-02.pdf",
+   "sha256": "a7e2a16ec1657b0c4d17b7638310b62998c343a55b4820abb7a36757fb96f9d6"
+  },
+  {
+   "indicator": "4.3.1",
+   "url": "https://unstats.un.org/sdgs/metadata/files/Metadata-04-03-01.pdf",
+   "sha256": "d31e34d5a63aa6693d7407a7c38aa9dcacc5b519ca8c0ed16b09858cad04d4f2"
+  },
+  {
+   "indicator": "4.4.1",
+   "url": "https://unstats.un.org/sdgs/metadata/files/Metadata-04-04-01.pdf",
+   "sha256": "a864d7b9e1b706707846ba63062c649f7e6997b62d4ba029863d5e13e8e876b7"
+  },
+  {
+   "indicator": "4.5.1",
+   "url": "https://unstats.un.org/sdgs/metadata/files/Metadata-04-05-01.pdf",
+   "sha256": "04bd823a4ce26055ba04440209e7c12e3c41a585435fa4d7233cf809db17f384"
+  },
+  {
+   "indicator": "4.6.1",
+   "url": "https://unstats.un.org/sdgs/metadata/files/Metadata-04-06-01.pdf",
+   "sha256": "07e504301ef02346096fc937b0640b36e8045f3628eb5697cf77d0215e943cc9"
+  },
+  {
+   "indicator": "4.7.1",
+   "url": "https://unstats.un.org/sdgs/metadata/files/Metadata-04-07-01.pdf",
+   "sha256": "abf066423d61df8cbe1442bef4348db5584112cf6210d5791e8fead50846ed4a"
+  },
+  {
+   "indicator": "4.a.1",
+   "url": "https://unstats.un.org/sdgs/metadata/files/Metadata-04-0a-01.pdf",
+   "sha256": "4fe50b750ab754706aba48c5acab6d6c33aaad4c1228f399c4bd08e71d074451"
+  },
+  {
+   "indicator": "4.b.1",
+   "url": "https://unstats.un.org/sdgs/metadata/files/Metadata-04-0b-01.pdf",
+   "sha256": "0bc125b9ff4a7a415474fea2313494d73c8fbcd7f3985c9407413deba25e0d5f"
+  },
+  {
+   "indicator": "4.c.1",
+   "url": "https://unstats.un.org/sdgs/metadata/files/Metadata-04-0c-01.pdf",
+   "sha256": "7c76b18a44a4fefbe92e69b3ccfc9fd84d192c6f841922904003017f6f79760e"
+  }
+ ]
+}

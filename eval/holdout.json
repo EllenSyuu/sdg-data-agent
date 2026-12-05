@@ -1,0 +1,17 @@
+[
+ {"id": "H01", "category": "definition", "question": "What is the minimum proficiency level in 4.1.1?", "indicator": "4.1.1", "section": "2.a", "facts": [["benchmark of basic knowledge"]]},
+ {"id": "H02", "category": "detail", "question": "When was agreement reached on the verbal definition of the global minimum proficiency level for 4.1.1?", "indicator": "4.1.1", "section": "2.a", "facts": [["September 2018"]]},
+ {"id": "H03", "category": "definition", "question": "What counts as an organized learning programme for indicator 4.2.2?", "indicator": "4.2.2", "section": "2.a", "facts": [["coherent set or sequence of educational activities"], ["pre-determined learning outcomes"]]},
+ {"id": "H04", "category": "method", "question": "Which age groups is the literacy rate 4.6.1 computed for?", "indicator": "4.6.1", "section": "4.c", "facts": [["15 years and above"], ["15 to 24"], ["25 to 64"], ["65 years and above"]]},
+ {"id": "H05", "category": "definition", "question": "How is the unit of measure of the parity index 4.5.1 expressed?", "indicator": "4.5.1", "section": "2.b", "facts": [["ratio"], ["more disadvantaged group"]]},
+ {"id": "H06", "category": "detail", "question": "When does the UIS release data for indicator 4.a.1?", "indicator": "4.a.1", "section": "3.d", "facts": [["March and September"]]},
+ {"id": "H07", "category": "method", "question": "What is the main limitation of indicator 4.a.1 on school basic services?", "indicator": "4.a.1", "section": "4.b", "facts": [["existence"], ["quality or operational state", "not its quality"]]},
+ {"id": "H08", "category": "detail", "question": "Through which UIS surveys are 4.a.1 administrative data on electricity and water gathered?", "indicator": "4.a.1", "section": "3.b", "facts": [["Survey of Formal Education"], ["Survey on ICTs in Education", "ICTs in Education"]]},
+ {"id": "H09", "category": "method", "question": "What is the main limitation of the 4.7.1 survey component?", "indicator": "4.7.1", "section": "4.b", "facts": [["self-reporting"], ["government officials"]]},
+ {"id": "H10", "category": "detail", "question": "For 4.7.1, when will data for the period 2024-2026 be collected?", "indicator": "4.7.1", "section": "3.c", "facts": [["2026-2027"]]},
+ {"id": "H11", "category": "definition", "question": "What are the four components of indicator 4.7.1?", "indicator": "4.7.1", "section": "0.c", "facts": [["national education policies", "policies"], ["curricula"], ["teacher education"], ["student assessment"]]},
+ {"id": "H12", "category": "definition", "question": "Which countries can receive the scholarships counted in indicator 4.b.1?", "indicator": "4.b.1", "section": "2.a", "facts": [["DAC List of ODA Recipients"]]},
+ {"id": "H13", "category": "refusal", "question": "What was the participation rate in organized learning in Brazil in 2021?", "refuse": true},
+ {"id": "H14", "category": "refusal", "question": "Which region made the most progress on SDG 4 since 2015?", "refuse": true},
+ {"id": "H15", "category": "refusal", "question": "What is the salary of a P-2 statistician at UNESCO?", "refuse": true}
+]

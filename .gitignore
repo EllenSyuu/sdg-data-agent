@@ -1,0 +1,12 @@
+# Source documents and anything derived from them are fetched, never committed.
+corpus/pdf/
+corpus/sections.json
+results/
+
+__pycache__/
+*.egg-info/
+.venv/
+.env
+.pytest_cache/
+dist/
+build/

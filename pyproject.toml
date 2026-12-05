@@ -1,0 +1,36 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sdg-data-agent"
+version = "0.1.0"
+description = "A citation-grounded agent for the SDG 4 education indicator metadata, built on Microsoft Agent Framework, with a reproducible evaluation."
+readme = "README.md"
+license = "Apache-2.0"
+authors = [{ name = "Ziyi Zhou" }]
+requires-python = ">=3.10"
+dependencies = [
+  "agent-framework-core>=1.26",
+  "agent-framework-openai>=1.18",
+  "pypdf>=5",
+]
+keywords = ["SDG 4", "education statistics", "AI agents", "retrieval", "evaluation", "Microsoft Agent Framework"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Information Analysis",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+sdg-agent = "sdg_agent.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sdg_agent"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]
