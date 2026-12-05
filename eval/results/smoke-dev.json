@@ -1,0 +1,149 @@
+{
+ "run": {
+  "questions": "questions.json",
+  "model": "openai/gpt-4.1-mini",
+  "provider": "GitHub Models",
+  "date": "2026-12-05",
+  "commit": "b939440"
+ },
+ "summary": {
+  "n_questions": 2,
+  "n_errors": 2,
+  "overall_accuracy": {
+   "k": 0,
+   "n": 0,
+   "rate": null,
+   "ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "answerable": {
+   "answer_accuracy": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "facts_complete": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "mean_fact_recall": null,
+   "citation_present": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "citation_expected_indicator": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "citations_supported": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "false_refusal": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "agent_retrieved_facts": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "wrong_due_to_retrieval": 0,
+   "wrong_due_to_generation": 0
+  },
+  "refusal_questions": {
+   "correct_refusal": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "unsupported_number_rate": {
+   "k": 0,
+   "n": 0,
+   "rate": null,
+   "ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "mean_tool_calls": null,
+  "by_category": {}
+ },
+ "not_run": [],
+ "items": [
+  {
+   "id": "C01",
+   "category": "custodian",
+   "answerable": true,
+   "correct": false,
+   "facts_found": 0,
+   "facts_total": 1,
+   "cited": false,
+   "cited_expected_indicator": false,
+   "citations_supported": true,
+   "refused": false,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": null,
+   "tool_calls": [],
+   "answer": "",
+   "error": "ChatClientException: (\"<class 'agent_framework_openai._chat_completion_client.OpenAIChatCompletionClient'> service failed to complete the prompt: 'str' object has no attribute 'choices'\", AttributeError(\"'str' object has no attribute 'choices'\"))"
+  },
+  {
+   "id": "C02",
+   "category": "custodian",
+   "answerable": true,
+   "correct": false,
+   "facts_found": 0,
+   "facts_total": 1,
+   "cited": false,
+   "cited_expected_indicator": false,
+   "citations_supported": true,
+   "refused": false,
+   "unsupported_numbers": [],
+   "retrieval_had_facts": null,
+   "tool_calls": [],
+   "answer": "",
+   "error": "ChatClientException: (\"<class 'agent_framework_openai._chat_completion_client.OpenAIChatCompletionClient'> service failed to complete the prompt: 'str' object has no attribute 'choices'\", AttributeError(\"'str' object has no attribute 'choices'\"))"
+  }
+ ]
+}
