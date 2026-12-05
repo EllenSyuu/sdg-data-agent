@@ -66,27 +66,30 @@ def cmd_ask(args) -> int:
 
 
 def cmd_ping(args) -> int:
-    """One minimal request to the model endpoint: status, content type, start of body."""
+    """One minimal chat request to the configured endpoint. Fails unless a real chat
+    completion (JSON with ``choices``) comes back; a retired service can still say 200."""
     import os
-
     import urllib.error
 
-    from .agent import GITHUB_MODELS_HEADERS
+    from .agent import DEFAULT_MODEL
 
-    base = os.getenv("SDG_AGENT_BASE_URL", "https://models.github.ai/inference").rstrip("/")
-    model = os.getenv("SDG_AGENT_MODEL", "openai/gpt-4.1-mini")
-    body = json.dumps({"model": model, "messages": [{"role": "user", "content": "Reply with OK."}],
-                       "max_tokens": 5}).encode()
+    base = os.environ["SDG_AGENT_BASE_URL"].rstrip("/")
+    body = json.dumps({"model": os.getenv("SDG_AGENT_MODEL", DEFAULT_MODEL), "max_tokens": 5,
+                       "messages": [{"role": "user", "content": "Reply with OK."}]}).encode()
     req = urllib.request.Request(f"{base}/chat/completions", data=body, method="POST", headers={
-        "Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}", "Content-Type": "application/json",
-        **GITHUB_MODELS_HEADERS})
+        "Authorization": f"Bearer {os.getenv('SDG_AGENT_API_KEY', 'not-needed')}",
+        "Content-Type": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=60) as r:
-            status, ctype, text = r.status, r.headers.get("content-type", ""), r.read().decode()[:300]
+        with urllib.request.urlopen(req, timeout=300) as r:
+            status, text = r.status, r.read().decode()
     except urllib.error.HTTPError as e:
-        status, ctype, text = e.code, e.headers.get("content-type", ""), e.read().decode()[:300]
-    print(status, ctype, text.replace("\n", " "))
-    return 0 if status == 200 and "json" in ctype else 1
+        status, text = e.code, e.read().decode()
+    try:
+        ok = status == 200 and "choices" in json.loads(text)
+    except ValueError:
+        ok = False
+    print(status, "chat completion" if ok else "NOT a chat completion:", text[:200].replace("\n", " "))
+    return 0 if ok else 1
 
 
 def cmd_eval(args) -> int:
@@ -100,8 +103,8 @@ def cmd_eval(args) -> int:
         questions = questions[: args.limit] if args.limit else questions
         meta = {
             "questions": Path(args.questions).name,
-            "model": os.getenv("SDG_AGENT_MODEL", "openai/gpt-4.1-mini"),
-            "provider": "GitHub Models" if os.getenv("GITHUB_TOKEN") else "other",
+            "model": os.getenv("SDG_AGENT_MODEL", "phi4-mini"),
+            "endpoint": os.getenv("SDG_AGENT_PROVIDER", "OpenAI-compatible"),
             "date": datetime.date.today().isoformat(),
             "commit": os.getenv("GITHUB_SHA", "local")[:7],
         }

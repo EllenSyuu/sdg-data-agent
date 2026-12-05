@@ -41,11 +41,10 @@ Rules:
 """
 
 
-# GitHub Models answers in plain text unless the request asks for its JSON API.
-GITHUB_MODELS_HEADERS = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2026-03-10"}
+DEFAULT_MODEL = "phi4-mini"
 
 # Bounded tool use: enough for search -> read a section -> answer, and a cap on
-# requests per question (the free GitHub Models tier allows ~150 requests a day).
+# model requests per question.
 TOOL_LIMITS = {"max_iterations": 3, "max_function_calls": 4}
 
 
@@ -105,32 +104,26 @@ class MetadataTools:
 def default_client():
     """An OpenAI-compatible chat client chosen from environment variables.
 
-    * ``GITHUB_TOKEN`` -> GitHub Models (free tier), model ``SDG_AGENT_MODEL``
-    * ``OPENAI_API_KEY`` -> OpenAI
-    * ``AZURE_OPENAI_ENDPOINT`` -> Azure OpenAI (key or Entra ID)
+    * ``SDG_AGENT_BASE_URL`` (+ optional ``SDG_AGENT_API_KEY``): any OpenAI-compatible
+      endpoint, e.g. a local Ollama server ``http://localhost:11434/v1``
+    * ``AZURE_OPENAI_ENDPOINT``: Azure OpenAI / Azure AI Foundry (key or Entra ID)
+    * ``OPENAI_API_KEY``: OpenAI
+    Model: ``SDG_AGENT_MODEL`` (default ``phi4-mini``, Microsoft's open Phi-4-mini).
     """
     from agent_framework.openai import OpenAIChatCompletionClient
 
-    model = os.getenv("SDG_AGENT_MODEL", "openai/gpt-4.1-mini")
+    model = os.getenv("SDG_AGENT_MODEL", DEFAULT_MODEL)
+    common = {"function_invocation_configuration": TOOL_LIMITS}
+    if os.getenv("SDG_AGENT_BASE_URL"):
+        return OpenAIChatCompletionClient(model=model, base_url=os.environ["SDG_AGENT_BASE_URL"],
+                                          api_key=os.getenv("SDG_AGENT_API_KEY", "not-needed"), **common)
     if os.getenv("AZURE_OPENAI_ENDPOINT"):
-        return OpenAIChatCompletionClient(
-            model=os.getenv("AZURE_OPENAI_DEPLOYMENT", model),
-            azure_endpoint=os.environ["AZURE_OPENAI_ENDPOINT"],
-            api_key=os.getenv("AZURE_OPENAI_API_KEY"),
-            function_invocation_configuration=TOOL_LIMITS,
-        )
+        return OpenAIChatCompletionClient(model=os.getenv("AZURE_OPENAI_DEPLOYMENT", model),
+                                          azure_endpoint=os.environ["AZURE_OPENAI_ENDPOINT"],
+                                          api_key=os.getenv("AZURE_OPENAI_API_KEY"), **common)
     if os.getenv("OPENAI_API_KEY"):
-        return OpenAIChatCompletionClient(model=model.removeprefix("openai/"),
-                                          function_invocation_configuration=TOOL_LIMITS)
-    if os.getenv("GITHUB_TOKEN"):
-        return OpenAIChatCompletionClient(
-            model=model,
-            api_key=os.environ["GITHUB_TOKEN"],
-            base_url=os.getenv("SDG_AGENT_BASE_URL", "https://models.github.ai/inference"),
-            default_headers=GITHUB_MODELS_HEADERS,
-            function_invocation_configuration=TOOL_LIMITS,
-        )
-    raise RuntimeError("Set GITHUB_TOKEN, OPENAI_API_KEY or AZURE_OPENAI_ENDPOINT to run the agent.")
+        return OpenAIChatCompletionClient(model=model, **common)
+    raise RuntimeError("Set SDG_AGENT_BASE_URL (e.g. local Ollama), AZURE_OPENAI_ENDPOINT or OPENAI_API_KEY.")
 
 
 class IndicatorAssistant:
