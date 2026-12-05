@@ -2,12 +2,15 @@
 
 Scoring is rule-based and reproducible, not LLM-as-judge:
 
-* fact recall: each expected fact is a group of accepted phrasings taken from the
-  source text; a group counts when any phrasing appears in the answer.
-* correct: all facts present and the right indicator cited (answerable questions),
-  or a refusal with no numbers (questions the metadata cannot answer).
-* fabricated numbers: numbers in an answer that appear in none of the passages the
-  agent retrieved (see ``guard``).
+* answer correct: every expected fact present (each fact is a group of accepted
+  phrasings taken from the source text), the expected indicator cited, no
+  unsupported number. For questions the metadata cannot answer: a refusal with
+  no unsupported number.
+* citation: present, names the expected indicator, and points to a section the
+  agent actually retrieved.
+* unsupported number: a figure in the answer found in no retrieved passage.
+* error analysis: a wrong answer is a *retrieval miss* if no passage the agent
+  retrieved contained the facts, otherwise a *generation miss*.
 
 Proportions are reported with Wilson 95% intervals, since n is small.
 """
@@ -20,6 +23,7 @@ import math
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
+from .guard import normalise
 from .search import Index
 
 DEFAULT_QUESTIONS = Path(__file__).resolve().parents[2] / "eval" / "questions.json"
@@ -47,8 +51,8 @@ def load_questions(path: Path = DEFAULT_QUESTIONS) -> list[dict]:
 # ---------------------------------------------------------------- retrieval
 
 def has_facts(text: str, facts: list[list[str]]) -> bool:
-    low = " ".join(text.split()).lower()
-    return all(any(a.lower() in low for a in group) for group in facts)
+    low = normalise(text)
+    return all(any(normalise(a) in low for a in group) for group in facts)
 
 
 def evaluate_retrieval(index: Index, questions: list[dict], k: int = 4, structured: bool = True) -> dict:
@@ -82,50 +86,92 @@ def evaluate_retrieval(index: Index, questions: list[dict], k: int = 4, structur
 class Graded:
     id: str
     category: str
+    answerable: bool
     correct: bool
-    fact_recall: float
-    cited_indicator: bool
+    facts_found: int
+    facts_total: int
+    cited: bool
+    cited_expected_indicator: bool
+    citations_supported: bool
     refused: bool
-    fabricated: list[str]
+    unsupported_numbers: list[str]
+    retrieval_had_facts: bool | None
+    tool_calls: list[str]
     answer: str
+    error: str | None = None
 
 
 def grade(q: dict, answer) -> Graded:
-    text, rep = answer.text, answer.report
-    low = text.lower()
-    if q.get("refuse"):
+    rep = answer.report
+    text = normalise(answer.text)
+    answerable = not q.get("refuse")
+    supported = not rep.unsupported_citations
+    if not answerable:
         ok = rep.refused and not rep.ungrounded_numbers
-        return Graded(q["id"], q["category"], ok, 1.0 if ok else 0.0, True, rep.refused,
-                      rep.ungrounded_numbers, text)
+        return Graded(q["id"], q["category"], False, ok, 0, 0, rep.cited, False, supported,
+                      rep.refused, rep.ungrounded_numbers, None, answer.tool_calls, answer.text)
     groups = q["facts"]
-    found = sum(any(a.lower() in low for a in g) for g in groups)
-    cited = q["indicator"] in rep.indicators
-    recall = found / len(groups)
-    return Graded(q["id"], q["category"], recall == 1 and cited and not rep.ungrounded_numbers,
-                  recall, cited, rep.refused, rep.ungrounded_numbers, text)
+    found = sum(any(normalise(a) in text for a in g) for g in groups)
+    cited_ind = q["indicator"] in {i for i, _ in rep.citations} or q["indicator"] in rep.indicators
+    ok = found == len(groups) and cited_ind and not rep.ungrounded_numbers
+    return Graded(q["id"], q["category"], True, ok, found, len(groups), rep.cited, cited_ind, supported,
+                  rep.refused, rep.ungrounded_numbers, has_facts(" ".join(answer.sources), groups),
+                  answer.tool_calls, answer.text)
+
+
+def failed(q: dict, error: str) -> Graded:
+    return Graded(q["id"], q["category"], not q.get("refuse"), False, 0, len(q.get("facts", [])),
+                  False, False, True, False, [], None, [], "", error)
 
 
 def summarise(graded: list[Graded]) -> dict:
-    n = len(graded)
-    by_cat: dict[str, list[Graded]] = {}
-    for g in graded:
-        by_cat.setdefault(g.category, []).append(g)
-    answerable = [g for g in graded if g.category != "refusal"]
+    ans = [g for g in graded if g.answerable and not g.error]
+    ref = [g for g in graded if not g.answerable and not g.error]
+    done = ans + ref
+    cited = [g for g in ans if g.cited]
+    wrong = [g for g in ans if not g.correct]
     return {
-        "accuracy": rate(sum(g.correct for g in graded), n),
-        "mean_fact_recall": round(sum(g.fact_recall for g in answerable) / len(answerable), 3) if answerable else None,
-        "citation_rate": rate(sum(g.cited_indicator for g in answerable), len(answerable)),
-        "fabricated_number_rate": rate(sum(bool(g.fabricated) for g in graded), n),
-        "by_category": {c: rate(sum(g.correct for g in gs), len(gs)) for c, gs in sorted(by_cat.items())},
+        "n_questions": len(graded),
+        "n_errors": sum(bool(g.error) for g in graded),
+        "overall_accuracy": rate(sum(g.correct for g in done), len(done)),
+        "answerable": {
+            "answer_accuracy": rate(sum(g.correct for g in ans), len(ans)),
+            "facts_complete": rate(sum(g.facts_found == g.facts_total for g in ans), len(ans)),
+            "mean_fact_recall": round(sum(g.facts_found / g.facts_total for g in ans) / len(ans), 3) if ans else None,
+            "citation_present": rate(len(cited), len(ans)),
+            "citation_expected_indicator": rate(sum(g.cited_expected_indicator for g in ans), len(ans)),
+            "citations_supported": rate(sum(g.citations_supported for g in cited), len(cited)),
+            "false_refusal": rate(sum(g.refused for g in ans), len(ans)),
+            "agent_retrieved_facts": rate(sum(bool(g.retrieval_had_facts) for g in ans), len(ans)),
+            "wrong_due_to_retrieval": sum(g.retrieval_had_facts is False for g in wrong),
+            "wrong_due_to_generation": sum(g.retrieval_had_facts is True for g in wrong),
+        },
+        "refusal_questions": {
+            "correct_refusal": rate(sum(g.correct for g in ref), len(ref)),
+        },
+        "unsupported_number_rate": rate(sum(bool(g.unsupported_numbers) for g in done), len(done)),
+        "mean_tool_calls": round(sum(len(g.tool_calls) for g in done) / len(done), 2) if done else None,
+        "by_category": {c: rate(sum(g.correct for g in done if g.category == c),
+                                sum(g.category == c for g in done))
+                        for c in sorted({g.category for g in done})},
     }
 
 
-async def evaluate_agent(assistant, questions: list[dict], concurrency: int = 3) -> dict:
-    sem = asyncio.Semaphore(concurrency)
-
-    async def one(q):
-        async with sem:
-            return grade(q, await assistant.ask(q["question"]))
-
-    graded = await asyncio.gather(*(one(q) for q in questions))
+async def evaluate_agent(assistant, questions: list[dict], pace: float = 0.0, retries: int = 3) -> dict:
+    """Questions run one at a time (independent agents) with an optional pause,
+    to stay inside free-tier rate limits. A question that still fails after
+    retries is recorded as an error, counted separately, never as an answer."""
+    graded = []
+    for q in questions:
+        for attempt in range(retries + 1):
+            try:
+                graded.append(grade(q, await assistant.ask(q["question"])))
+                break
+            except Exception as exc:  # rate limits, timeouts: back off and retry
+                if attempt == retries:
+                    graded.append(failed(q, f"{type(exc).__name__}: {str(exc)[:200]}"))
+                else:
+                    await asyncio.sleep(20 * (attempt + 1))
+        if pace:
+            await asyncio.sleep(pace)
     return {"summary": summarise(graded), "items": [asdict(g) for g in graded]}

@@ -102,3 +102,41 @@ def test_retrieval_does_not_regress(index):
 def test_search_respects_indicator_filter(index):
     hits = index.search("definition", indicator="4.c.1")
     assert hits and all(h.section.indicator == "4.c.1" for h in hits)
+
+
+def test_citations_parsed_in_both_orders_and_checked_against_retrieval():
+    ans = "See SDG metadata 4.1.2, section 4.c Method, and section 2.a of the 4.1.2 metadata."
+    assert guard.citations(ans) == [("4.1.2", "4.c"), ("4.1.2", "2.a")]
+    rep = guard.check(ans, ["text"], retrieved=[("4.1.2", "4.c")])
+    assert rep.unsupported_citations == [("4.1.2", "2.a")] and not rep.ok
+
+
+def test_fact_matching_ignores_dashes_and_markdown():
+    assert has_facts("aged **3–5 years** above", [["3-5 years"]])
+    assert guard.normalise("A  `b`—c") == "a b-c"
+
+
+def test_summary_keeps_errors_out_of_denominators():
+    from sdg_agent.evaluate import failed, summarise, Graded
+    ok = Graded("a", "custodian", True, True, 1, 1, True, True, True, False, [], True, ["search_metadata"], "x")
+    miss = Graded("b", "method", True, False, 0, 1, True, True, True, False, [], False, ["search_metadata"], "y")
+    ref = Graded("c", "refusal", False, True, 0, 0, False, False, True, True, [], None, [], "z")
+    s = summarise([ok, miss, ref, failed({"id": "d", "category": "method", "facts": [["q"]]}, "RateLimitError")])
+    assert s["n_errors"] == 1
+    assert s["answerable"]["answer_accuracy"]["n"] == 2
+    assert s["answerable"]["wrong_due_to_retrieval"] == 1
+    assert s["refusal_questions"]["correct_refusal"]["k"] == 1
+    assert s["overall_accuracy"] == {"k": 2, "n": 3, "rate": 0.667, "ci95": s["overall_accuracy"]["ci95"]}
+
+
+def test_failing_model_is_recorded_as_error_not_answer():
+    import asyncio
+    from sdg_agent.evaluate import evaluate_agent
+
+    class Down:
+        async def ask(self, q):
+            raise RuntimeError("429 Too Many Requests")
+
+    out = asyncio.run(evaluate_agent(Down(), [{"id": "a", "category": "refusal", "question": "q", "refuse": True}],
+                                    retries=0))
+    assert out["summary"]["n_errors"] == 1 and out["items"][0]["error"].startswith("RuntimeError")

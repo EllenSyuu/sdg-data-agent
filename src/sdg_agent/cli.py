@@ -67,9 +67,19 @@ def cmd_ask(args) -> int:
 def cmd_eval(args) -> int:
     questions = load_questions(Path(args.questions))
     if args.agent:
+        import datetime
+        import os
+
         from .agent import IndicatorAssistant
 
-        result = asyncio.run(evaluate_agent(IndicatorAssistant(), questions))
+        result = asyncio.run(evaluate_agent(IndicatorAssistant(), questions, pace=args.pace))
+        result = {"run": {
+            "questions": Path(args.questions).name,
+            "model": os.getenv("SDG_AGENT_MODEL", "openai/gpt-4.1-mini"),
+            "provider": "GitHub Models" if os.getenv("GITHUB_TOKEN") else "other",
+            "date": datetime.date.today().isoformat(),
+            "commit": os.getenv("GITHUB_SHA", "local")[:7],
+        }, **result}
     else:
         index = Index(corpus.load(SECTIONS))
         result = {
@@ -78,6 +88,7 @@ def cmd_eval(args) -> int:
         }
     text = json.dumps(result, indent=1, ensure_ascii=False)
     if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
         Path(args.out).write_text(text)
     print(text if not args.out else f"written to {args.out}")
     return 0
@@ -98,6 +109,7 @@ def main(argv: list[str] | None = None) -> int:
     e = sub.add_parser("eval", help="evaluate retrieval (default) or the full agent (--agent)")
     e.add_argument("--questions", default=str(ROOT / "eval" / "questions.json"))
     e.add_argument("--agent", action="store_true")
+    e.add_argument("--pace", type=float, default=0.0, help="seconds to wait between questions")
     e.add_argument("--out")
     args = p.parse_args(argv)
     return {"fetch": cmd_fetch, "build": cmd_build, "search": cmd_search,

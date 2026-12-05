@@ -1,7 +1,7 @@
 # Source documents and anything derived from them are fetched, never committed.
 corpus/pdf/
 corpus/sections.json
-results/
+eval/results/*.tmp
 
 __pycache__/
 *.egg-info/

@@ -41,11 +41,18 @@ Rules:
 """
 
 
+# Bounded tool use: enough for search -> read a section -> answer, and a cap on
+# requests per question (the free GitHub Models tier allows ~150 requests a day).
+TOOL_LIMITS = {"max_iterations": 3, "max_function_calls": 4}
+
+
 @dataclass
 class Answer:
     text: str
     sources: list[str] = field(default_factory=list)
     citations: list[str] = field(default_factory=list)
+    retrieved: list[tuple[str, str]] = field(default_factory=list)
+    tool_calls: list[str] = field(default_factory=list)
     report: guard.Report | None = None
 
 
@@ -56,12 +63,15 @@ class MetadataTools:
         self.index = index
         self.seen: list[str] = []
         self.citations: list[str] = []
+        self.keys: list[tuple[str, str]] = []
+        self.calls: list[str] = []
 
     def _show(self, sections) -> str:
         blocks = []
         for s in sections:
             self.seen.append(s.text)
             self.citations.append(s.cite)
+            self.keys.append((s.indicator, s.number))
             blocks.append(f"[{s.cite} | page {s.page} | {s.url}]\n{s.text}")
         return "\n\n---\n\n".join(blocks) if blocks else "NO_RESULTS"
 
@@ -71,6 +81,7 @@ class MetadataTools:
         indicator: Annotated[str | None, "Optional indicator code such as 4.1.2"] = None,
     ) -> str:
         """Search the official UN SDG 4 metadata. Returns the best passages with citations."""
+        self.calls.append("search_metadata")
         if indicator and indicator.lower() not in INDICATORS:
             return f"Unknown indicator {indicator}. Valid codes: {', '.join(INDICATORS)}"
         return self._show([h.section for h in self.index.search(query, k=4, indicator=indicator)])
@@ -81,6 +92,7 @@ class MetadataTools:
         section: Annotated[str, "Template section number such as 2.a, 4.c or 5"],
     ) -> str:
         """Read one full section of one indicator's metadata."""
+        self.calls.append("read_section")
         return self._show(self.index.section(indicator.lower(), section))
 
     def as_tools(self):
@@ -102,14 +114,17 @@ def default_client():
             model=os.getenv("AZURE_OPENAI_DEPLOYMENT", model),
             azure_endpoint=os.environ["AZURE_OPENAI_ENDPOINT"],
             api_key=os.getenv("AZURE_OPENAI_API_KEY"),
+            function_invocation_configuration=TOOL_LIMITS,
         )
     if os.getenv("OPENAI_API_KEY"):
-        return OpenAIChatCompletionClient(model=model.removeprefix("openai/"))
+        return OpenAIChatCompletionClient(model=model.removeprefix("openai/"),
+                                          function_invocation_configuration=TOOL_LIMITS)
     if os.getenv("GITHUB_TOKEN"):
         return OpenAIChatCompletionClient(
             model=model,
             api_key=os.environ["GITHUB_TOKEN"],
             base_url=os.getenv("SDG_AGENT_BASE_URL", "https://models.github.ai/inference"),
+            function_invocation_configuration=TOOL_LIMITS,
         )
     raise RuntimeError("Set GITHUB_TOKEN, OPENAI_API_KEY or AZURE_OPENAI_ENDPOINT to run the agent.")
 
@@ -120,6 +135,8 @@ class IndicatorAssistant:
         self.client = client
 
     async def ask(self, question: str) -> Answer:
+        # A fresh agent and tool recorder per question: no conversation state leaks
+        # between questions, and the guard sees exactly what this answer was based on.
         tools = MetadataTools(self.index)
         agent = Agent(
             self.client or default_client(),
@@ -134,5 +151,7 @@ class IndicatorAssistant:
             text=text,
             sources=list(tools.seen),
             citations=list(dict.fromkeys(tools.citations)),
-            report=guard.check(text, tools.seen),
+            retrieved=list(dict.fromkeys(tools.keys)),
+            tool_calls=list(tools.calls),
+            report=guard.check(text, tools.seen, tools.keys),
         )
