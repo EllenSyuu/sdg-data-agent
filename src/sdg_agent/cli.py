@@ -69,17 +69,21 @@ def cmd_ping(args) -> int:
     """One minimal request to the model endpoint: status, content type, start of body."""
     import os
 
-    import httpx
+    import urllib.error
 
     base = os.getenv("SDG_AGENT_BASE_URL", "https://models.github.ai/inference").rstrip("/")
     model = os.getenv("SDG_AGENT_MODEL", "openai/gpt-4.1-mini")
-    r = httpx.post(f"{base}/chat/completions", timeout=60,
-                   headers={"Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}",
-                            "Content-Type": "application/json"},
-                   json={"model": model, "messages": [{"role": "user", "content": "Reply with OK."}],
-                         "max_tokens": 5})
-    print(r.status_code, r.headers.get("content-type"), r.text[:300].replace("\n", " "))
-    return 0 if r.status_code == 200 and "json" in r.headers.get("content-type", "") else 1
+    body = json.dumps({"model": model, "messages": [{"role": "user", "content": "Reply with OK."}],
+                       "max_tokens": 5}).encode()
+    req = urllib.request.Request(f"{base}/chat/completions", data=body, method="POST", headers={
+        "Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}", "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            status, ctype, text = r.status, r.headers.get("content-type", ""), r.read().decode()[:300]
+    except urllib.error.HTTPError as e:
+        status, ctype, text = e.code, e.headers.get("content-type", ""), e.read().decode()[:300]
+    print(status, ctype, text.replace("\n", " "))
+    return 0 if status == 200 and "json" in ctype else 1
 
 
 def cmd_eval(args) -> int:
